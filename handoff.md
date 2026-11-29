@@ -932,3 +932,9 @@ Lobby unverändert seit 25c, nicht neu hochgeladen.
 - `Config.VOICE_BANKS` geleert (IDs im Kommentar). Damit wie vorher: alte Aufnahmen Kapitel 1, sonst Roblox-Stimme.
 - Die Sound-Sammeldateien (`SOUND_BANKS`, 1–2 min) nutzen dieselbe Technik und koennten dasselbe Problem haben – vom User noch nicht gemeldet.
 - Nicht hochgeladen: online ist noch 29f (mit den kaputten Stimmen).
+
+## 29h (29.11.2026): nur noch Roblox-Stimmen
+- Entscheidung des Users: keine eigenen Sprachaufnahmen mehr, alle Figuren sprechen mit der Roblox-Text-to-Speech.
+- `Config.USE_RECORDINGS = false` leert alle `VOICE_LINES`-IDs (auch die alten Kapitel-1-Aufnahmen). Dateien bleiben im Repo.
+- Spieler-Antworten bleiben nur Untertitel (`PLAYER_TTS = false`).
+- Nicht im Studio getestet (Allowlist), nur Code gelesen. Nicht hochgeladen.

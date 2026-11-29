@@ -221,7 +221,7 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-11-29g"
+Config.BUILD = "K2-2026-11-29h"
 Config.VOICES = {
 	-- Sarp: etwas tiefer, langsam, ruhig – mit Bass, weniger Höhen und dunklem Hall
 	sarp = {
@@ -407,6 +407,15 @@ do
 				Config.VOICE_LINES[name] = { id = id, start = piece.start, length = piece.length }
 			end
 		end
+	end
+end
+
+-- Eigene Sprachaufnahmen ganz aus (Entscheidung 29.11.2026): alle Figuren sprechen nur mit der
+-- Roblox-Stimme. true = Aufnahmen aus VOICE_LINES wieder benutzen.
+Config.USE_RECORDINGS = false
+if not Config.USE_RECORDINGS then
+	for _, recording in Config.VOICE_LINES do
+		recording.id = ""
 	end
 end
 
