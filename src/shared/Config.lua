@@ -221,7 +221,7 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-11-29f"
+Config.BUILD = "K2-2026-11-29g"
 Config.VOICES = {
 	-- Sarp: etwas tiefer, langsam, ruhig – mit Bass, weniger Höhen und dunklem Hall
 	sarp = {
@@ -386,10 +386,12 @@ Config.VOICE_LINES = {
 -- (assets/audio/banks/stimmen_1.mp3 = Sarp, stimmen_2.mp3 = Erzähler; gebaut von tools/make_voice_banks.py). Hier die IDs nach
 -- dem Hochladen eintragen. Dann ersetzt jede Aufnahme aus VoicePieces.lua die alte gleichen
 -- Namens (oder kommt neu dazu, z. B. sarp2_* und k2_*). Leer = die alten Aufnahmen bleiben.
+-- ABGESCHALTET am 29.11.2026: im echten Spiel kamen falsche/abgeschnittene/stumme Sätze (vermutlich
+-- springt Roblox in langen, gestreamten Dateien ungenau). IDs stehen dahinter, bis es eine bessere Lösung gibt.
 Config.VOICE_BANKS = {
-	"rbxassetid://72531451586630", -- stimmen_1.mp3 (Sarp, auch als Monster)
-	"rbxassetid://87520085669984", -- stimmen_2.mp3 (Erzähler/Spieler)
-	"rbxassetid://132875299672166", -- stimmen_3.mp3 (Mr. und Mrs. Wagner)
+	"", -- (abgeschaltet, war 72531451586630) stimmen_1.mp3 (Sarp, auch als Monster)
+	"", -- (abgeschaltet, war 87520085669984) stimmen_2.mp3 (Erzähler/Spieler)
+	"", -- (abgeschaltet, war 132875299672166) stimmen_3.mp3 (Mr. und Mrs. Wagner)
 }
 do
 	local folder = script.Parent

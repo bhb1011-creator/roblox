@@ -925,3 +925,10 @@ Hochgeladen (25.11., mit OK des Users, privat): Lobby -> Beta-Gaestehaus, Spiel 
 Hochgeladen (29.11.2026, auf Wunsch des Users, privat): Spiel -> Ort „Spiel“ (120897114277259), Stand K2-2026-11-29f
 (gebaut mit `rojo build spiel.project.json`). Cloud: updateTime 2026-11-29T16:56Z, Universe weiter PRIVATE.
 Lobby unverändert seit 25c, nicht neu hochgeladen.
+
+## 29g (29.11.2026): neue Stimmen wieder abgeschaltet
+- User: im echten Spiel falsche Saetze, abgeschnitten/vermischt, stumm, verzerrt, Roblox-Stimme nur manchmal.
+- Vermutung (nicht bewiesen, ich kann nichts hoeren): lange Sammeldateien (1,5–4 min) werden gestreamt, PlaybackRegion springt dann ungenau.
+- `Config.VOICE_BANKS` geleert (IDs im Kommentar). Damit wie vorher: alte Aufnahmen Kapitel 1, sonst Roblox-Stimme.
+- Die Sound-Sammeldateien (`SOUND_BANKS`, 1–2 min) nutzen dieselbe Technik und koennten dasselbe Problem haben – vom User noch nicht gemeldet.
+- Nicht hochgeladen: online ist noch 29f (mit den kaputten Stimmen).
