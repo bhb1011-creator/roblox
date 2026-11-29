@@ -221,7 +221,7 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-11-27e"
+Config.BUILD = "K2-2026-11-29a"
 Config.VOICES = {
 	-- Sarp: etwas tiefer, langsam, ruhig – mit Bass, weniger Höhen und dunklem Hall
 	sarp = {
@@ -381,5 +381,30 @@ Config.VOICE_LINES = {
 	k3_coming_out_solo = { id = "", length = 0 }, -- Spieler: I'm here! I'm coming out!
 	k3_coming_out_duo = { id = "", length = 0 }, -- Spieler: We're here! We're coming out!
 }
+
+-- Neue Aufnahmen (ElevenLabs v3, mit Emotionen) liegen in zwei Sammeldateien
+-- (assets/audio/banks/stimmen_1.mp3 = Sarp, stimmen_2.mp3 = Erzähler; gebaut von tools/make_voice_banks.py). Hier die IDs nach
+-- dem Hochladen eintragen. Dann ersetzt jede Aufnahme aus VoicePieces.lua die alte gleichen
+-- Namens (oder kommt neu dazu, z. B. sarp2_* und k2_*). Leer = die alten Aufnahmen bleiben.
+Config.VOICE_BANKS = {
+	"", -- stimmen_1.mp3 (Sarp, auch als Monster)
+	"", -- stimmen_2.mp3 (Erzähler/Spieler)
+}
+do
+	local folder = script.Parent
+	local module = folder and folder:FindFirstChild("VoicePieces")
+	local ok, pieces = false, nil
+	if module then
+		ok, pieces = pcall(require, module)
+	end
+	if ok and type(pieces) == "table" then
+		for name, piece in pieces do
+			local id = Config.VOICE_BANKS[piece.bank] or ""
+			if id ~= "" then
+				Config.VOICE_LINES[name] = { id = id, start = piece.start, length = piece.length }
+			end
+		end
+	end
+end
 
 return Config

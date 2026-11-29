@@ -271,4 +271,33 @@ Kapitel2Dialogue.KAPITEL3 = {
 -- Sarp nach der Explosion
 Kapitel2Dialogue.SARP_ALERT = { "Who opened my door?", "I smell you.", "Little thieves..." }
 
+-- Sätze ohne eigenes `voice`-Feld: welche Aufnahme (Config.VOICE_LINES) zu welchem Text gehört
+Kapitel2Dialogue.VOICE_FOR_TEXT = {
+	-- Sarp als Monster
+	["I know you're here."] = "sarp2_whisper_here",
+	["I can hear your heart."] = "sarp2_whisper_heart",
+	["Come out... come out..."] = "sarp2_whisper_come_out",
+	["You can't hide from me."] = "sarp2_whisper_cant_hide",
+	["...Not yet. Soon."] = "sarp2_not_yet",
+	["Who opened my door?"] = "sarp2_who_opened",
+	["I smell you."] = "sarp2_smell_you",
+	["Little thieves..."] = "sarp2_little_thieves",
+	["You opened my door."] = "sarp2_opened_my_door",
+	["Nobody leaves this house."] = "sarp2_nobody_leaves",
+	["Stay."] = "sarp2_stay",
+	-- der Spieler (Kapitel 2, Flucht; Kapitel 3, Tunnel)
+	["Chemicals. This should do it."] = "k2_got_chemicals",
+	["Black powder. Careful with that."] = "k2_got_powder",
+	["My hands are full. The other one has to carry that."] = "k2_carry_one",
+	["It is lit. Hide! Now!"] = "k2_lit",
+	["My candle... it's gone. I can barely see anything."] = "k2_candle_lost",
+	["He heard that. He's coming up here!"] = "k2_he_heard",
+	["He's gone. Red candles... somebody lit a path. Downstairs."] = "k2_after_search",
+	["The key. Now follow the candles. And keep quiet."] = "k2_take_key",
+	["If I walk slowly, he won't hear me."] = "k2_sneak_hint",
+	["There's a keyhole behind this shelf. I need the key from the safe."] = "k2_shelf_locked",
+	["It fits. There's a passage behind the shelf."] = "k2_shelf_open",
+	["The tunnel! Go! Now!"] = "k3_tunnel",
+}
+
 return Kapitel2Dialogue

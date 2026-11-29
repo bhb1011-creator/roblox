@@ -605,6 +605,8 @@ function Kapitel2.start()
 			end
 		end
 		local text = Dialogue.text(entry, duo)
+		-- ohne eigenes `voice`-Feld: Aufnahme über den Text finden (Kapitel2Dialogue.VOICE_FOR_TEXT)
+		voiceName = voiceName or (Script.VOICE_FOR_TEXT and Script.VOICE_FOR_TEXT[text])
 		local voice = Config.VOICES and Config.VOICES[speaker] or {}
 		local duration = Dialogue.duration(text, voice.speed)
 		local recording = voiceName and Config.VOICE_LINES and Config.VOICE_LINES[voiceName]

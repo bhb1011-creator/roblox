@@ -172,13 +172,24 @@ local function statusOf(name)
 end
 Speech.statusOf = statusOf
 
+local preloaded = false
 function Speech.preload()
+	-- nur einmal (Kapitel 1 ruft es beim Start auf, Kapitel 2/3 beim ersten Satz)
+	if preloaded then
+		return
+	end
+	preloaded = true
 	local list = {}
 	for name, recording in Config.VOICE_LINES or {} do
 		if recording.id ~= "" then
 			local sound = Instance.new("Sound")
 			sound.Name = name
 			sound.SoundId = recording.id
+			if recording.start then
+				-- Satz aus einer Sammeldatei (Config.VOICE_BANKS): nur dieses Stück spielen
+				sound.PlaybackRegionsEnabled = true
+				sound.PlaybackRegion = NumberRange.new(recording.start, recording.start + recording.length + 0.05)
+			end
 			sound.Parent = recordingFolder
 			recordings[name] = sound
 			table.insert(list, sound)
@@ -219,6 +230,9 @@ end
 -- Eigene Sprachaufnahme abspielen. Lädt sie noch, wird bis zu 2,5 Sekunden gewartet.
 -- Gibt false zurück, wenn sie nicht spielbar ist (dann spricht die Roblox-Stimme).
 local function playRecording(speaker, name)
+	if not preloaded then
+		Speech.preload()
+	end
 	local template = recordings[name]
 	if not template then
 		return false

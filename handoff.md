@@ -887,3 +887,16 @@ Hochgeladen (25.11., mit OK des Users, privat): Lobby -> Beta-Gaestehaus, Spiel 
 - IDs in `Config.SOUND_BANKS`: 114057724828351, 73018740795233, 92944685604052, 95725948456743, 108798063630506.
 - In Studio geprueft: alle fuenf laden (AssetFetchStatus.Success), Laengen 133.6 / 59.5 / 63.6 / 117.0 / 85.9 s = wie gebaut.
 - Noch NICHT im Spiel angehoert (Zeitpunkte, Lautstaerke, nahtlose Schleifen).
+
+## 29a (29.11.2026): neue Stimmen (ElevenLabs v3) eingebaut
+- 82 Aufnahmen in `assets/voice/v3` (Sarp 32 inkl. `sarp2_*` Monster, Erzaehler/Spieler 50). `k2_hurt` wird nicht benutzt.
+- Zwei Sammeldateien: `assets/audio/banks/stimmen_1.mp3` (Sarp, 88 s) und `stimmen_2.mp3` (Erzaehler, 241 s),
+  gebaut von `tools/make_voice_banks.py`, Lage in `src/shared/VoicePieces.lua`.
+- `Config.VOICE_BANKS`: sobald die IDs drin sind, ersetzt jede neue Aufnahme die alte gleichen Namens (Merge am Ende von Config.lua).
+  Speech.lua spielt dann nur das Stueck (PlaybackRegion).
+- Saetze ohne `voice`-Feld (Sarp-Fluestern, Sarp-Alarm, Kapitel-3-Sarp, Spieler-Saetze der Flucht, Tunnel) bekommen ihre
+  Aufnahme ueber `Kapitel2Dialogue.VOICE_FOR_TEXT` (Kapitel2.lua say).
+- FEHLER BEHOBEN: Kapitel 2/3 haben eine eigene Speech-Kopie, die nie vorgeladen hat -> dort sprach immer die Roblox-Stimme.
+  Jetzt laedt Speech beim ersten Satz selbst (`preloaded`-Flag).
+- Im Studio geprueft (Platzhalter-ID): Zuordnung, Stuecke, Abspielen in der Huette. Noch NICHT mit den echten Dateien gehoert.
+- ACHTUNG: `sammel_4.mp3` (95725948456743, Huetten-Sounds) meldet im Spiel „Asset is not approved“.
