@@ -900,3 +900,8 @@ Hochgeladen (25.11., mit OK des Users, privat): Lobby -> Beta-Gaestehaus, Spiel 
   Jetzt laedt Speech beim ersten Satz selbst (`preloaded`-Flag).
 - Im Studio geprueft (Platzhalter-ID): Zuordnung, Stuecke, Abspielen in der Huette. Noch NICHT mit den echten Dateien gehoert.
 - ACHTUNG: `sammel_4.mp3` (95725948456743, Huetten-Sounds) meldet im Spiel „Asset is not approved“.
+
+## 29b (29.11.2026): Stimmen-Dateien hochgeladen
+- `Config.VOICE_BANKS`: stimmen_1 = 72531451586630 (Sarp), stimmen_2 = 87520085669984 (Erzaehler). Laden im Spiel (geprueft).
+- `sammel_4` (Huetten-Sounds, 95725948456743) wurde von Roblox wegen Regelverstoss gesperrt -> ID herausgenommen,
+  dort laufen wieder die Ersatz-Sounds. Verdacht: `hallucinationFade` (schrilles Pfeifen), evtl. die sehr lauten Schreck-Toene.
