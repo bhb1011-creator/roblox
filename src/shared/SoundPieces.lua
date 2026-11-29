@@ -61,7 +61,6 @@ return {
 	lightFlicker = { bank = 4, start = 100.1479, length = 1.8000 },
 	mirrorScare = { bank = 4, start = 102.5479, length = 3.1497 },
 	photoScare = { bank = 4, start = 106.2976, length = 3.5509 },
-	hallucinationFade = { bank = 4, start = 110.4485, length = 6.0000 },
 	sirenFar = { bank = 5, start = 8.6000, length = 8.0000, loop = true },
 	policeKnock = { bank = 5, start = 25.2000, length = 1.6741 },
 	carDoor = { bank = 5, start = 27.4741, length = 1.1268 },

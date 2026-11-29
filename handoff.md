@@ -905,3 +905,8 @@ Hochgeladen (25.11., mit OK des Users, privat): Lobby -> Beta-Gaestehaus, Spiel 
 - `Config.VOICE_BANKS`: stimmen_1 = 72531451586630 (Sarp), stimmen_2 = 87520085669984 (Erzaehler). Laden im Spiel (geprueft).
 - `sammel_4` (Huetten-Sounds, 95725948456743) wurde von Roblox wegen Regelverstoss gesperrt -> ID herausgenommen,
   dort laufen wieder die Ersatz-Sounds. Verdacht: `hallucinationFade` (schrilles Pfeifen), evtl. die sehr lauten Schreck-Toene.
+
+## 29c (29.11.2026): sammel_4 neu gebaut
+- Ohne `hallucinationFade` (schrilles Pfeifen, bleibt Ersatz-Sound), `mirrorScare`/`photoScare` 7 dB leiser und ab 6 kHz weicher
+  (`LEAVE_OUT`/`SOFTEN` in `tools/make_sound_banks.py`). Stellen in sammel_1/2/3/5 unveraendert (geprueft).
+- OFFEN: `assets/audio/banks/sammel_4.mp3` neu hochladen, ID in `Config.SOUND_BANKS[4]` eintragen.

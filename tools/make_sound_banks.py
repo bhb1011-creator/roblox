@@ -19,6 +19,10 @@ PIECES = os.path.join(ROOT, "src", "shared", "SoundPieces.lua")
 SR = 44100
 GAP = 0.6  # Stille zwischen den Stücken (Sekunden)
 
+# Von Roblox gesperrt (sammel_4 am 29.11.2026): schrilles Pfeifen weglassen, Schreck-Töne leiser und weicher
+LEAVE_OUT = {"hallucinationFade"}
+SOFTEN = {"mirrorScare": "volume=-7dB,lowpass=f=6000", "photoScare": "volume=-7dB,lowpass=f=6000"}
+
 # Reihenfolge = Verteilung auf die Dateien (ungefähr nach Spielabschnitt)
 BANKS = [
     ("Umgebung und Schritte", ["knock", "twig", "forestWind", "rustle", "treeCreak", "houseCreak", "swingCreak", "shutterRattle",
@@ -30,7 +34,7 @@ BANKS = [
     ("Kapitel 3: Verfolgung", ["transformCrack", "runBreath", "bridgeCrack", "bridgeCollapse", "thunder", "treeCrash", "woodSplinter",
                                "stumble", "headHit", "jumpLand", "mudStep", "splash", "bushRustle"]),
     ("Kapitel 3: Hütte", ["cabinAmbience", "fireCrackle", "phoneKey", "phonePickup", "phoneRing", "phoneWrong", "phoneHangup",
-                          "lightFlicker", "mirrorScare", "photoScare", "hallucinationFade"]),
+                          "lightFlicker", "mirrorScare", "photoScare"]),
     ("Kapitel 3: Ende", ["sirenFar", "policeKnock", "carDoor", "carEngine", "carDrive", "endingMusic"]),
 ]
 
@@ -52,16 +56,17 @@ def find_files():
     return {key: have.get(name) for key, name in files.items()}
 
 
-def decode(path):
+def decode(path, effect=None):
     """Datei -> rohe 16-Bit-Mono-Samples"""
-    return subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
+    extra = ["-af", effect] if effect else []
+    return subprocess.run(["ffmpeg", "-v", "error", "-i", path, *extra, "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
                           capture_output=True, check=True).stdout
 
 
 def main():
     files = find_files()
     planned = [key for _, keys in BANKS for key in keys]
-    left = [key for key in files if key not in planned]
+    left = [key for key in files if key not in planned and key not in LEAVE_OUT]
     if left:
         raise SystemExit("Diese leeren Plätze sind keiner Sammeldatei zugeordnet: " + ", ".join(left))
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -74,7 +79,7 @@ def main():
             if not path:
                 print(f"  fehlt: {key} (keine Datei)")
                 continue
-            raw = decode(path)
+            raw = decode(path, SOFTEN.get(key))
             length = len(raw) / 2 / SR
             loop = "_loop" in os.path.basename(path)
             if loop:
