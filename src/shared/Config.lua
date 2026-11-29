@@ -185,7 +185,7 @@ Config.SOUND_BANKS = {
 	"rbxassetid://114057724828351", -- sammel_1.mp3 (Umgebung und Schritte)
 	"rbxassetid://73018740795233", -- sammel_2.mp3 (Kapitel 2: Nacht und Flucht)
 	"rbxassetid://92944685604052", -- sammel_3.mp3 (Kapitel 3: Verfolgung)
-	"", -- sammel_4.mp3 (Kapitel 3: Hütte) – 95725948456743 wurde von Roblox gesperrt, neu bauen
+	"rbxassetid://86798705489566", -- sammel_4.mp3 (Kapitel 3: Hütte; neu gebaut, die erste Fassung wurde gesperrt)
 	"rbxassetid://108798063630506", -- sammel_5.mp3 (Kapitel 3: Ende)
 }
 
@@ -221,7 +221,7 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-11-29c"
+Config.BUILD = "K2-2026-11-29d"
 Config.VOICES = {
 	-- Sarp: etwas tiefer, langsam, ruhig – mit Bass, weniger Höhen und dunklem Hall
 	sarp = {

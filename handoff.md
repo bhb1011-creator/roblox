@@ -910,3 +910,6 @@ Hochgeladen (25.11., mit OK des Users, privat): Lobby -> Beta-Gaestehaus, Spiel 
 - Ohne `hallucinationFade` (schrilles Pfeifen, bleibt Ersatz-Sound), `mirrorScare`/`photoScare` 7 dB leiser und ab 6 kHz weicher
   (`LEAVE_OUT`/`SOFTEN` in `tools/make_sound_banks.py`). Stellen in sammel_1/2/3/5 unveraendert (geprueft).
 - OFFEN: `assets/audio/banks/sammel_4.mp3` neu hochladen, ID in `Config.SOUND_BANKS[4]` eintragen.
+
+## 29d (29.11.2026): neue sammel_4 eingetragen
+- `Config.SOUND_BANKS[4]` = 86798705489566 (neu gebaut). Laedt im Spiel ohne „not approved“ (geprueft). Roblox kann aber spaeter noch sperren.
