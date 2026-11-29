@@ -221,7 +221,7 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-11-29e"
+Config.BUILD = "K2-2026-11-29f"
 Config.VOICES = {
 	-- Sarp: etwas tiefer, langsam, ruhig – mit Bass, weniger Höhen und dunklem Hall
 	sarp = {
@@ -389,7 +389,7 @@ Config.VOICE_LINES = {
 Config.VOICE_BANKS = {
 	"rbxassetid://72531451586630", -- stimmen_1.mp3 (Sarp, auch als Monster)
 	"rbxassetid://87520085669984", -- stimmen_2.mp3 (Erzähler/Spieler)
-	"", -- stimmen_3.mp3 (Mr. und Mrs. Wagner)
+	"rbxassetid://132875299672166", -- stimmen_3.mp3 (Mr. und Mrs. Wagner)
 }
 do
 	local folder = script.Parent

@@ -918,3 +918,6 @@ Hochgeladen (25.11., mit OK des Users, privat): Lobby -> Beta-Gaestehaus, Spiel 
 - 64 Saetze (mrs_* 30, mr_* 34) mit ElevenLabs v3 erzeugt, dritte Sammeldatei `assets/audio/banks/stimmen_3.mp3` (198 s).
 - Zuordnung ueber `Kapitel2Dialogue.VOICE_FOR_TEXT` (alle Texte gefunden), auch Familie-Angriff/-Fluestern laufen ueber say.
 - OFFEN: stimmen_3.mp3 hochladen, ID in `Config.VOICE_BANKS[3]`. Kinder und Polizei: Stimmen fehlen noch.
+
+## 29f (29.11.2026)
+- `Config.VOICE_BANKS[3]` = 132875299672166 (stimmen_3, Eltern). Laedt in Bearbeitung und im Spiel (197,5 s).
