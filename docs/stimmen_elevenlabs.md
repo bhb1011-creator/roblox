@@ -38,3 +38,13 @@ Real man in his 40s talking face to face through a car window, not a narrator. C
 ## Zweitaccount (ab 29.11.2026)
 - Stimme „Erzähler“, voice_id `s6iIXZmfkgcA2brlLSCG`, per Voice Design aus der Spieler-Beschreibung oben nachgebaut.
 - Damit erzeugt: die 16 Spieler-Sätze `k2_he_heard` … `k3_coming_out_duo`. (`k2_hurt` wird im Spiel nicht benutzt, nicht erzeugt.)
+- Stimme „Ms Wagner“, voice_id `gv7HdUFvBtLRCDwq5K6G` (30 Sätze `mrs_*`), „MR Wagner“, voice_id `hdmeKGRPwTFWVMVfpLHR` (34 Sätze `mr_*`).
+  Prompts (Voice Design):
+
+```
+Mrs. Wagner: Real woman in her mid 40s from the rural American countryside, speaking softly to a guest at her front door at night, not a narrator. Warm, slow and very polite, always sounding like she is smiling, but a little too sweet and too calm, as if every word is rehearsed. Slightly breathy, gentle mid-low voice with a faint tremble she hides well. Pleasant on the surface, quietly unsettling underneath. Natural and close to the mic.
+```
+```
+Mr. Wagner: Real man around 50 from the rural American countryside, worn out and exhausted, not a narrator. Deep, low and slightly hoarse voice, speaks quietly in short sentences and often hesitates before he talks. Sounds like he hasn't slept in weeks and is afraid of being overheard. Serious, tired and tense, sometimes urgent but never shouting for long. Natural, rough and close to the mic.
+```
+- Leise nachgeregelt: mrs_07 +5 dB, mrs_22 +5 dB, mrs_23 +13 dB (ElevenLabs hat „quiet“ zu wörtlich genommen).

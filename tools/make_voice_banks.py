@@ -1,5 +1,5 @@
-"""Packt alle neuen Sprachaufnahmen (assets/voice/v3/*.ogg) in zwei Sammeldateien:
-stimmen_1.mp3 = Sarp (auch als Monster), stimmen_2.mp3 = Erzähler/Spieler. Höchstens 6,5 Minuten pro Datei.
+"""Packt alle neuen Sprachaufnahmen (assets/voice/v3/*.ogg) in Sammeldateien:
+stimmen_1.mp3 = Sarp (auch als Monster), stimmen_2.mp3 = Erzähler/Spieler, stimmen_3.mp3 = Wagners (Eltern). Höchstens 6,5 Minuten pro Datei.
 Das Spiel spielt per PlaybackRegion nur den passenden Satz (Config.VOICE_BANKS + VoicePieces.lua).
 
 Aufruf:  python3 tools/make_voice_banks.py
@@ -40,11 +40,18 @@ def main():
     gap = b"\x00\x00" * int(GAP * SR)
     pieces = []
     paths = sorted(glob.glob(os.path.join(SOURCE, "*.ogg")))
-    # Datei 1 = Sarp, Datei 2 = Erzähler/Spieler
-    groups = [
-        [p for p in paths if os.path.basename(p).startswith("sarp")],
-        [p for p in paths if not os.path.basename(p).startswith("sarp")],
-    ]
+    # Datei 1 = Sarp, Datei 2 = Erzähler/Spieler, Datei 3 = Mr. und Mrs. Wagner
+    # (neue Figuren bekommen eine neue Datei, damit hochgeladene Dateien gültig bleiben)
+    def group_of(path):
+        name = os.path.basename(path)
+        if name.startswith("sarp"):
+            return 0
+        if name.startswith("mr_") or name.startswith("mrs_"):
+            return 2
+        return 1
+    groups = [[], [], []]
+    for path in paths:
+        groups[group_of(path)].append(path)
     for number, group in enumerate(groups, 1):
         data = bytearray(gap)
         for path in group:

@@ -913,3 +913,8 @@ Hochgeladen (25.11., mit OK des Users, privat): Lobby -> Beta-Gaestehaus, Spiel 
 
 ## 29d (29.11.2026): neue sammel_4 eingetragen
 - `Config.SOUND_BANKS[4]` = 86798705489566 (neu gebaut). Laedt im Spiel ohne „not approved“ (geprueft). Roblox kann aber spaeter noch sperren.
+
+## 29e (29.11.2026): Stimmen der Eltern
+- 64 Saetze (mrs_* 30, mr_* 34) mit ElevenLabs v3 erzeugt, dritte Sammeldatei `assets/audio/banks/stimmen_3.mp3` (198 s).
+- Zuordnung ueber `Kapitel2Dialogue.VOICE_FOR_TEXT` (alle Texte gefunden), auch Familie-Angriff/-Fluestern laufen ueber say.
+- OFFEN: stimmen_3.mp3 hochladen, ID in `Config.VOICE_BANKS[3]`. Kinder und Polizei: Stimmen fehlen noch.

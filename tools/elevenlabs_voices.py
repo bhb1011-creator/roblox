@@ -113,6 +113,76 @@ ERZAEHLER = [
     ("k3_coming_out_duo", "[relieved, calling out] We're here! We're coming out!"),
 ]
 
+MRS_WAGNER = [
+    ("mrs_01", "[warm, a little too sweet] Oh... There you are."),
+    ("mrs_02", "[soft, smiling] We were starting to think you got lost."),
+    ("mrs_03", "[gentle, slightly odd] Late? No... You're right on time."),
+    ("mrs_04", "[calm, smiling] The power goes out a lot up here. We're used to the dark."),
+    ("mrs_05", "[curious, sweet] You met Sarp on the way, didn't you?"),
+    ("mrs_06", "[warm, knowing] He always finds our guests first."),
+    ("mrs_07", "[quiet, warning] ...Richard."),
+    ("mrs_08", "[sweet, calm] A good neighbor. He takes care of things."),
+    ("mrs_09", "[sharp but quiet] Richard."),
+    ("mrs_10", "[inviting, soft] Come in. Don't let the cold in."),
+    ("mrs_11", "[gentle] The children are already asleep. You'll see them at breakfast."),
+    ("mrs_12_solo", "[kind] Here. Take this candle."),
+    ("mrs_12_duo", "[kind] Here. Take these candles."),
+    ("mrs_13", "[softly, slightly ominous] The house gets very dark at night."),
+    ("mrs_14", "[sweet, smiling] Good night. Sleep well."),
+    ("mrs_15", "[mildly surprised, sweet] Oh. You're awake."),
+    ("mrs_16", "[innocent, calm] Scream? I didn't hear anything."),
+    ("mrs_17", "[cheerful, a little odd] Time for dinner, of course."),
+    ("mrs_18", "[warm] Come downstairs. Dinner is ready."),
+    ("mrs_19", "[quiet] Richard is waiting."),
+    ("mrs_20", "[warm, eager] Sit, sit. You must be starving."),
+    ("mrs_21", "[proud, sweet] Sarp sends them to us. He always does."),
+    ("mrs_22", "[slow, puzzled smile] ...Are they?"),
+    ("mrs_23", "[quiet, tense] ...He's early."),
+    ("mrs_24", "[soft, insistent] Please. Come inside."),
+    ("mrs_25", "[sweet but cold] You're not leaving, dear."),
+    ("mrs_26", "[sweet, threatening] Where do you think you're going?"),
+    ("mrs_27", "[cold, calm] Dinner isn't over."),
+    ("mrs_28", "[whispers, sweet] Dinner is getting cold, dear..."),
+    ("mrs_29", "[whispers, searching] Where did you go?"),
+]
+
+MR_WAGNER = [
+    ("mr_01", "[low, tense] He shouldn't have."),
+    ("mr_02", "[tired, quiet] ...Welcome. You must be tired."),
+    ("mr_03", "[flat, serious] Yes. He is."),
+    ("mr_04", "[quiet, tired] Your room is upstairs. Second door on the left."),
+    ("mr_05", "[serious, low] Not the first one."),
+    ("mr_06", "[quiet, hesitant] And whatever you hear tonight..."),
+    ("mr_07", "[low, tired] ...it's just the house."),
+    ("mr_08", "[tired, flat] We don't get many guests anymore."),
+    ("mr_09", "[firm, low] Margaret. Not now."),
+    ("mr_10", "[quiet, serious] Because that's when it's safe."),
+    ("mr_11", "[urgent, tense] Hide. Now!"),
+    ("mr_12", "[urgent whisper] And whatever you hear... don't make a sound."),
+    ("mr_13", "[relieved, out of breath] It's safe. He's gone... for now."),
+    ("mr_14", "[urgent, quiet] Listen to me. There's an axe in the cellar."),
+    ("mr_15", "[urgent, serious] Take it upstairs. Break open the first door. The one we nailed shut."),
+    ("mr_16", "[low, grim] The reason you are here."),
+    ("mr_17", "[tired, determined] Because I'm the only one left who still fights him."),
+    ("mr_18", "[whispers, urgent] Hurry. Before Margaret comes back."),
+    ("mr_19", "[relieved, tired] You made it in. Good."),
+    ("mr_20", "[tired, firm] Don't ask me what this room is. Not tonight."),
+    ("mr_21", "[serious, quiet] That safe holds a key. It opens the way out of this house."),
+    ("mr_22", "[determined] Only Margaret knows the combination. So we open it another way."),
+    ("mr_23", "[serious] Somewhere in this house there are chemicals. And black powder."),
+    ("mr_24", "[firm] Find both. Bring them to this desk."),
+    ("mr_25", "[quiet, regretful] Because somebody should have done this a long time ago."),
+    ("mr_26", "[low, guarded] That is not your story. Not yet."),
+    ("mr_27", "[quiet, kind] Take this. It's the only light I can give you."),
+    ("mr_28", "[serious, warning] And stay away from my family. They won't let you leave anymore."),
+    ("mr_29", "[urgent, low] They will hurt you. Go. I'll wait here."),
+    ("mr_30", "[urgent] There are two of you. Split up. It's faster."),
+    ("mr_31", "[tense, approving] Good. Now the other one."),
+    ("mr_32", "[focused] That's everything. Put it together, here on the desk."),
+    ("mr_33", "[focused, tense] Now put it on the safe door."),
+    ("mr_34", "[urgent, serious] Good. I will keep the others away. Light the fuse when I am gone, then hide."),
+]
+
 
 def key():
     if not os.path.exists(KEY_FILE):
@@ -208,9 +278,10 @@ if __name__ == "__main__":
         for voice in request("GET", "/v1/voices").get("voices", []):
             if voice.get("category") != "premade":
                 print(f"{voice.get('voice_id')}  {voice.get('category'):10}  {voice.get('name')}")
-    elif command in ("sarp", "erzaehler"):
+    elif command in ("sarp", "erzaehler", "mrs", "mr"):
         if len(sys.argv) < 3:
-            raise SystemExit("voice_id fehlt (siehe: stimmen)")
-        generate(SARP if command == "sarp" else ERZAEHLER, sys.argv[2], set(sys.argv[3:]))
+            raise SystemExit("voice_id fehlt (siehe: liste)")
+        table = {"sarp": SARP, "erzaehler": ERZAEHLER, "mrs": MRS_WAGNER, "mr": MR_WAGNER}[command]
+        generate(table, sys.argv[2], set(sys.argv[3:]))
     else:
         raise SystemExit(__doc__)
