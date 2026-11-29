@@ -938,3 +938,8 @@ Lobby unverändert seit 25c, nicht neu hochgeladen.
 - `Config.USE_RECORDINGS = false` leert alle `VOICE_LINES`-IDs (auch die alten Kapitel-1-Aufnahmen). Dateien bleiben im Repo.
 - Spieler-Antworten bleiben nur Untertitel (`PLAYER_TTS = false`).
 - Nicht im Studio getestet (Allowlist), nur Code gelesen. Nicht hochgeladen.
+
+Hochgeladen (29.11.2026, auf Wunsch, privat): 29h auf Ort „Spiel“ (nur Config.lua geaendert, im verbundenen Studio-Ort
+eingesetzt und byte-genau geprueft, dann File → Publish). Aus der Cloud neu geladen: BUILD 29h, USE_RECORDINGS = false.
+updateTime 2026-11-29T17:11Z, Universe PRIVATE. Studio hat danach den Ort aus der Cloud als Live-Bearbeitung geoeffnet –
+dort KEIN Rojo verbinden.
