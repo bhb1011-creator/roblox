@@ -34,3 +34,7 @@ Real man in his 40s talking face to face through a car window, not a narrator. C
   (ffmpeg `asetrate=44100*0.88,aresample=44100,atempo=1.1364`).
 - Alle Sätze mit Tags stehen in `tools/elevenlabs_voices.py` (SARP und ERZAEHLER).
 
+
+## Zweitaccount (ab 29.11.2026)
+- Stimme „Erzähler“, voice_id `s6iIXZmfkgcA2brlLSCG`, per Voice Design aus der Spieler-Beschreibung oben nachgebaut.
+- Damit erzeugt: die 16 Spieler-Sätze `k2_he_heard` … `k3_coming_out_duo`. (`k2_hurt` wird im Spiel nicht benutzt, nicht erzeugt.)
