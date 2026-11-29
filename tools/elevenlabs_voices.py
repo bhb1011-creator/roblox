@@ -2,6 +2,7 @@
 
 Der Schlüssel steht in .elevenlabs_key im Projektordner (nicht auf GitHub).
 
+  python3 tools/elevenlabs_voices.py liste                # Guthaben und Stimmen anzeigen (kostet nichts)
   python3 tools/elevenlabs_voices.py stimmen              # eigene Stimmen auflisten und sichern (docs/stimmen_elevenlabs.md)
   python3 tools/elevenlabs_voices.py sarp <voice_id>      # alle Sarp-Sätze erzeugen
   python3 tools/elevenlabs_voices.py erzaehler <voice_id> # alle Erzähler-/Spieler-Sätze erzeugen
@@ -116,10 +117,11 @@ ERZAEHLER = [
 def key():
     if not os.path.exists(KEY_FILE):
         raise SystemExit("Datei .elevenlabs_key fehlt.")
-    value = open(KEY_FILE, encoding="utf-8").read().strip()
-    if not value:
+    # die letzte nicht leere Zeile gilt (darüber darf ein alter Schlüssel stehen)
+    lines = [line.strip() for line in open(KEY_FILE, encoding="utf-8").read().splitlines() if line.strip()]
+    if not lines:
         raise SystemExit("Datei .elevenlabs_key ist leer.")
-    return value
+    return lines[-1]
 
 
 def request(method, path, body=None, raw=False):
@@ -199,6 +201,13 @@ if __name__ == "__main__":
     command = sys.argv[1]
     if command == "stimmen":
         voices()
+    elif command == "liste":
+        # nur anzeigen (kostet nichts, überschreibt nichts): Guthaben und eigene Stimmen
+        sub = request("GET", "/v1/user/subscription")
+        print(f"Guthaben: {sub.get('character_count')} von {sub.get('character_limit')} verbraucht")
+        for voice in request("GET", "/v1/voices").get("voices", []):
+            if voice.get("category") != "premade":
+                print(f"{voice.get('voice_id')}  {voice.get('category'):10}  {voice.get('name')}")
     elif command in ("sarp", "erzaehler"):
         if len(sys.argv) < 3:
             raise SystemExit("voice_id fehlt (siehe: stimmen)")
