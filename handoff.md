@@ -921,3 +921,7 @@ Hochgeladen (25.11., mit OK des Users, privat): Lobby -> Beta-Gaestehaus, Spiel 
 
 ## 29f (29.11.2026)
 - `Config.VOICE_BANKS[3]` = 132875299672166 (stimmen_3, Eltern). Laedt in Bearbeitung und im Spiel (197,5 s).
+
+Hochgeladen (29.11.2026, auf Wunsch des Users, privat): Spiel -> Ort „Spiel“ (120897114277259), Stand K2-2026-11-29f
+(gebaut mit `rojo build spiel.project.json`). Cloud: updateTime 2026-11-29T16:56Z, Universe weiter PRIVATE.
+Lobby unverändert seit 25c, nicht neu hochgeladen.
