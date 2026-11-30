@@ -944,13 +944,17 @@ eingesetzt und byte-genau geprueft, dann File → Publish). Aus der Cloud neu ge
 updateTime 2026-11-29T17:11Z, Universe PRIVATE. Studio hat danach den Ort aus der Cloud als Live-Bearbeitung geoeffnet –
 dort KEIN Rojo verbinden.
 
-## 30a (30.11.2026): Shop-Karten mit Logos statt 3D-Figuren
+## 30a/30b (30.11.2026): Shop-Karten mit Logos statt 3D-Figuren
 - `src/shared/ShopLogos.lua`: 17 neue Abzeichen-Logos im Stil der Pass-Logos (aus Frames gezeichnet, kein Laden):
   4 Skins (SilverSuit, GoldSuit, GildedHorror, ShadowSarp), SportsCar, 12 Kleidungsstuecke (4 Jacken, Schal, Beanie, Cap,
   Handschuhe, Brille, Stiefel, Stirnlampe, Rucksack). Hintergrundfarben so gewaehlt, dass jedes Teil absticht (in Studio geprueft).
 - `Shop.client.lua` makeCard: Karten von Skin/Clothing/Car zeigen das Logo (`thumbLogo`) und kommen nicht mehr in die `thumbQueue`
   (kein 3D-Aufbau pro Karte; im echten Shop gemessen: Karten-Viewports haben 0 Teile).
-- Detailansicht rechts (Anprobe, drehbare Figur) bleibt wie vorher. Outfit-Sets, Packs, Starter Pack und Snacks laden ihre Karten noch in 3D.
+- Detailansicht rechts (Anprobe, drehbare Figur) bleibt: beim Anklicken zeigt sie sofort das grosse Logo als Platzhalter (`previewLogoFor`),
+  die Figur mit dem Teil ersetzt es, sobald sie steht.
+- Vorbereiten im Hintergrund (`card.warmOnly`, Worker-Schleife nach makeCard): beim Oeffnen eines Reiters werden die Figuren der Karten
+  unsichtbar in den Zwischenspeicher gebaut, genau mit dem Zustand, den das Anklicken ergibt. Gemessen im echten Shop in Studio:
+  Figur steht 7–9 ms nach dem Klick (Golden Suit, Beanie), Platzhalter-Logo danach weg, Karten-Viewports 0 Teile. Outfit-Sets, Packs, Starter Pack und Snacks laden ihre Karten noch in 3D.
 - In Studio mit echtem Shop geprueft (Lobby gebaut, Shop geoeffnet): Karten zeigen sofort die Logos. NICHT geprueft: Anprobe-Ansicht
   (Studio-Screenshots zeigen keine ViewportFrames, auch ein Test-Wuerfel blieb unsichtbar).
 - Lobby-Ort noch nicht hochgeladen (Shop gehoert zur Lobby, online ist dort noch 25c).

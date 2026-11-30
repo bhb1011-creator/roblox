@@ -1185,6 +1185,14 @@ end
 local select -- weiter unten
 
 local thumbQueue = {}
+-- Skins, Sportauto und Kleidung haben ein Logo: auf der Karte statt einer 3D-Figur, in der Detailansicht als
+-- Platzhalter, bis die Figur mit dem Teil fertig aufgebaut ist.
+local function previewLogoFor(entry)
+	if (entry.kind == "Skin" or entry.kind == "Clothing" or entry.kind == "Car") and ShopLogos.LOGOS[entry.id] then
+		return entry.id
+	end
+	return nil
+end
 local function makeCard(entry, order)
 	local tilt = TILT[(order - 1) % #TILT + 1]
 	local frame = create("TextButton", { Name = entry.id, BackgroundColor3 = T.paper, AutoButtonColor = false, Text = "", LayoutOrder = order, ZIndex = 14, Parent = grid }, {
@@ -1198,10 +1206,7 @@ local function makeCard(entry, order)
 	decoratePoster(view, entry, false)
 	-- Skins, Sportauto und Kleidung zeigen auf der Karte ein Logo statt einer 3D-Figur (die müsste jedes Mal laden);
 	-- die Anprobe in der Detailansicht bleibt.
-	local thumbLogo = entry.logo
-	if not thumbLogo and (entry.kind == "Skin" or entry.kind == "Clothing" or entry.kind == "Car") and ShopLogos.LOGOS[entry.id] then
-		thumbLogo = entry.id
-	end
+	local thumbLogo = entry.logo or previewLogoFor(entry)
 	passLogo(view, thumbLogo, false)
 	tape(frame, UDim2.new(0.5, 0, 0, 0), tilt * -3, 18)
 	if entry.note then
@@ -1239,9 +1244,10 @@ local function makeCard(entry, order)
 	if not isOwned(entry) then
 		card.stampShown = false
 	end
-	if not thumbLogo then
-		table.insert(thumbQueue, card)
-	end
+	-- Karten mit Logo zeigen kein 3D-Bild, die Figur wird aber schon im Hintergrund vorbereitet (card.warmOnly),
+	-- damit sie beim Anklicken sofort da ist
+	card.warmOnly = thumbLogo ~= nil
+	table.insert(thumbQueue, card)
 	return card
 end
 
@@ -1252,6 +1258,23 @@ task.spawn(function()
 		if card and card.frame.Parent then
 			local entry = card.entry
 			local model
+			if card.warmOnly then
+				-- nur vorbereiten (kommt in den Zwischenspeicher), nichts anzeigen: genau der Zustand, den das Anklicken ergibt
+				if entry.preview and entry.preview.kind == "fitting" then
+					local trial = { suit = entry.trySuit or fitting.suit, items = table.clone(fitting.items) }
+					for _, id in entry.tryItems or {} do
+						local item = ShopCatalog.find(id)
+						if item then
+							trial.items[item.slot] = id
+						end
+					end
+					previewFor(entry, trial)
+				else
+					previewFor(entry, fitting)
+				end
+				task.wait(0.05)
+				continue
+			end
 			if entry.kind == "Clothing" then
 				model = previewFor({ preview = { kind = "item", item = entry.id } }, fitting)
 			elseif entry.preview and entry.preview.kind == "fitting" then
@@ -1340,6 +1363,9 @@ local function refreshStage()
 		return
 	end
 	aimStage = show(stage, model, turn)
+	if model and previewLogoFor(entry) then
+		passLogo(stage, nil, true) -- Figur steht: Platzhalter-Logo weg
+	end
 	local wearing = fitting.suit ~= nil or next(fitting.items) ~= nil
 	resetButton.Visible = entry.preview ~= nil and entry.preview.kind == "fitting" and wearing
 end
@@ -1516,7 +1542,7 @@ function select(entry)
 	descLabel.Text = description
 	stage:ClearAllChildren()
 	decoratePoster(stage, entry, true)
-	passLogo(stage, entry.logo, true)
+	passLogo(stage, entry.logo or previewLogoFor(entry), true)
 	stageHint.Visible = entry.preview ~= nil -- nur drehbare 3D-Bilder
 	task.spawn(refreshStage)
 	renderActions(entry)
