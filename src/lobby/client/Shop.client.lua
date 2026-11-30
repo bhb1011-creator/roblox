@@ -1196,7 +1196,13 @@ local function makeCard(entry, order)
 	pic.Position = UDim2.fromOffset(8, 8)
 	pic.Size = UDim2.new(1, -16, 0, layout.thumbH or 130)
 	decoratePoster(view, entry, false)
-	passLogo(view, entry.logo, false)
+	-- Skins, Sportauto und Kleidung zeigen auf der Karte ein Logo statt einer 3D-Figur (die müsste jedes Mal laden);
+	-- die Anprobe in der Detailansicht bleibt.
+	local thumbLogo = entry.logo
+	if not thumbLogo and (entry.kind == "Skin" or entry.kind == "Clothing" or entry.kind == "Car") and ShopLogos.LOGOS[entry.id] then
+		thumbLogo = entry.id
+	end
+	passLogo(view, thumbLogo, false)
 	tape(frame, UDim2.new(0.5, 0, 0, 0), tilt * -3, 18)
 	if entry.note then
 		-- gelber Notizzettel mit roter Schrift
@@ -1233,7 +1239,9 @@ local function makeCard(entry, order)
 	if not isOwned(entry) then
 		card.stampShown = false
 	end
-	table.insert(thumbQueue, card)
+	if not thumbLogo then
+		table.insert(thumbQueue, card)
+	end
 	return card
 end
 

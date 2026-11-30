@@ -943,3 +943,15 @@ Hochgeladen (29.11.2026, auf Wunsch, privat): 29h auf Ort „Spiel“ (nur Confi
 eingesetzt und byte-genau geprueft, dann File → Publish). Aus der Cloud neu geladen: BUILD 29h, USE_RECORDINGS = false.
 updateTime 2026-11-29T17:11Z, Universe PRIVATE. Studio hat danach den Ort aus der Cloud als Live-Bearbeitung geoeffnet –
 dort KEIN Rojo verbinden.
+
+## 30a (30.11.2026): Shop-Karten mit Logos statt 3D-Figuren
+- `src/shared/ShopLogos.lua`: 17 neue Abzeichen-Logos im Stil der Pass-Logos (aus Frames gezeichnet, kein Laden):
+  4 Skins (SilverSuit, GoldSuit, GildedHorror, ShadowSarp), SportsCar, 12 Kleidungsstuecke (4 Jacken, Schal, Beanie, Cap,
+  Handschuhe, Brille, Stiefel, Stirnlampe, Rucksack). Hintergrundfarben so gewaehlt, dass jedes Teil absticht (in Studio geprueft).
+- `Shop.client.lua` makeCard: Karten von Skin/Clothing/Car zeigen das Logo (`thumbLogo`) und kommen nicht mehr in die `thumbQueue`
+  (kein 3D-Aufbau pro Karte; im echten Shop gemessen: Karten-Viewports haben 0 Teile).
+- Detailansicht rechts (Anprobe, drehbare Figur) bleibt wie vorher. Outfit-Sets, Packs, Starter Pack und Snacks laden ihre Karten noch in 3D.
+- In Studio mit echtem Shop geprueft (Lobby gebaut, Shop geoeffnet): Karten zeigen sofort die Logos. NICHT geprueft: Anprobe-Ansicht
+  (Studio-Screenshots zeigen keine ViewportFrames, auch ein Test-Wuerfel blieb unsichtbar).
+- Lobby-Ort noch nicht hochgeladen (Shop gehoert zur Lobby, online ist dort noch 25c).
+- Hinweis: rojo liegt jetzt unter /opt/homebrew/bin/rojo (nicht mehr ~/Downloads/rojo).
