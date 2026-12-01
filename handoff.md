@@ -959,3 +959,11 @@ dort KEIN Rojo verbinden.
   (Studio-Screenshots zeigen keine ViewportFrames, auch ein Test-Wuerfel blieb unsichtbar).
 - Lobby-Ort noch nicht hochgeladen (Shop gehoert zur Lobby, online ist dort noch 25c).
 - Hinweis: rojo liegt jetzt unter /opt/homebrew/bin/rojo (nicht mehr ~/Downloads/rojo).
+
+## K2-2026-12-01a – Robux-Pässe und -Produkte angelegt
+- Per Open Cloud im Universe 10775593182 angelegt: 5 Gamepässe und 35 Entwicklerprodukte, Preise wie im Code (Revive 30 R$, 3× Revive 60 R$).
+- IDs stehen in `src/shared/ShopCatalog.lua` (passId/productId/firstTimeProductId) und `Config.PRODUCTS`.
+- Alle haben das Platzhalter-Bild `assets/shop/pass_platzhalter.png` – im Creator Hub gegen echte Bilder tauschen.
+- Golden Pack: Roblox-Filter hat die Beschreibung mit „Wagner family“ zu ### gemacht → bei Roblox geändert auf „Golden suits for everyone, a gold badge and the sports car.“
+- Geprüft: GetProductInfo für Stichproben (Revive, Golden Pack, Starter-Erstkauf, 3 Hearts, VIP Car) liefert Name und Preis richtig.
+- NICHT getestet: echter Kauf in Studio/online (ProcessReceipt, Pass-Besitz). Lobby ist noch nicht neu hochgeladen (online 25c) – erst wenn der User es sagt.

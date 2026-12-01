@@ -39,15 +39,15 @@ Config.CARS = {
 -- `robux` hier ist nur die Anzeige.
 Config.PRODUCTS = {
 	{
-		id = 0,
+		id = 3738191543,
 		title = "Revive",
 		description = "Keep playing right where you died.",
 		field = "Revives",
 		amount = 1,
-		robux = 25,
+		robux = 30,
 	},
 	{
-		id = 0,
+		id = 3738191594,
 		title = "3× Revive",
 		description = "Three revives at a discount.",
 		field = "Revives",
@@ -221,7 +221,7 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-11-30b"
+Config.BUILD = "K2-2026-12-01a"
 Config.VOICES = {
 	-- Sarp: etwas tiefer, langsam, ruhig – mit Bass, weniger Höhen und dunklem Hall
 	sarp = {
