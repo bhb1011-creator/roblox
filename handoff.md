@@ -967,3 +967,10 @@ dort KEIN Rojo verbinden.
 - Golden Pack: Roblox-Filter hat die Beschreibung mit „Wagner family“ zu ### gemacht → bei Roblox geändert auf „Golden suits for everyone, a gold badge and the sports car.“
 - Geprüft: GetProductInfo für Stichproben (Revive, Golden Pack, Starter-Erstkauf, 3 Hearts, VIP Car) liefert Name und Preis richtig.
 - NICHT getestet: echter Kauf in Studio/online (ProcessReceipt, Pass-Besitz). Lobby ist noch nicht neu hochgeladen (online 25c) – erst wenn der User es sagt.
+
+Hochgeladen (01.12.2026, auf Wunsch des Users, privat): Lobby -> Ort „Beta Guesthouse“ (129277862104777) und Spiel -> Ort „Spiel“ (120897114277259),
+beide Stand K2-2026-12-01a (gebaut mit `rojo build lobby.project.json` / `spiel.project.json`, Dateien in ~/Documents/Veroeffentlichen).
+Aus der Cloud geprüft: BUILD 12-01a, Revive-Produkt 3738191543 (30 R$), Pass „3 Hearts“ 2104942729, SilverSuit productId 3738192111,
+ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spiel. Universe weiter PRIVATE.
+- Beim Überschreiben der Lobby war ein zweites Studio-Fenster „Beta-Gästehaus“ (Team-Create-Sitzung) im Weg: erst schließen, dann „Publish As“.
+- NICHT getestet: echter Kauf online, Wechsel Lobby → Spiel online, Duo.
