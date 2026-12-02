@@ -1,6 +1,5 @@
 -- Ego-Perspektive: Kamera fest in der Ich-Sicht (eigener Körper unsichtbar),
--- leichtes Kopfwippen beim Laufen, ruhiges Atmen im Stand und ein kleiner Punkt
--- in der Bildmitte.
+-- leichtes Kopfwippen beim Laufen, ruhiges Atmen im Stand (kein Punkt in der Mitte).
 
 -- Liegen im selben Studio-Ort auch die Skripte von Level 1, läuft nur das Level
 if game:GetService("StarterPlayer").StarterPlayerScripts:FindFirstChild("Level") then
@@ -21,24 +20,6 @@ local BOB_SPEED = 9
 local BOB_SIDE = 0.07
 local BOB_UP = 0.11
 local BREATH = 0.025
-
--- Punkt in der Bildmitte
-local gui = Instance.new("ScreenGui")
-gui.Name = "Crosshair"
-gui.IgnoreGuiInset = true
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
-local dot = Instance.new("Frame")
-dot.AnchorPoint = Vector2.new(0.5, 0.5)
-dot.Position = UDim2.fromScale(0.5, 0.5)
-dot.Size = UDim2.fromOffset(5, 5)
-dot.BackgroundColor3 = Color3.new(1, 1, 1)
-dot.BackgroundTransparency = 0.35
-dot.BorderSizePixel = 0
-dot.Parent = gui
-local round = Instance.new("UICorner")
-round.CornerRadius = UDim.new(1, 0)
-round.Parent = dot
 
 local humanoid
 local bobTime, bobBlend = 0, 0
