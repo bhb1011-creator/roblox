@@ -51,6 +51,14 @@ local LOGOS = {
 	HikingBoots = { face = { Color3.fromRGB(96, 114, 72), Color3.fromRGB(20, 30, 16) }, rim = { Color3.fromRGB(226, 240, 210), Color3.fromRGB(110, 130, 90) }, ribbon = Color3.fromRGB(60, 44, 28), ribbonText = Color3.fromRGB(240, 226, 196), label = "BOOTS", kicker = "FEET" },
 	Headlamp = { face = { Color3.fromRGB(44, 60, 88), Color3.fromRGB(8, 12, 26) }, rim = { Color3.fromRGB(220, 230, 245), Color3.fromRGB(100, 112, 132) }, ribbon = Color3.fromRGB(250, 222, 124), ribbonText = Color3.fromRGB(30, 34, 46), label = "HEADLAMP", kicker = "HEAD" },
 	Backpack = { face = { Color3.fromRGB(50, 90, 70), Color3.fromRGB(10, 28, 20) }, rim = { Color3.fromRGB(250, 214, 176), Color3.fromRGB(150, 92, 52) }, ribbon = Color3.fromRGB(84, 44, 22), ribbonText = Color3.fromRGB(252, 226, 190), label = "BACKPACK", kicker = "BACK" },
+	-- Bundles und Kleidungs-Sets (Karten zeigen das Logo, die 3D-Figuren laden erst beim Anklicken)
+	StarterPack = { face = { Color3.fromRGB(70, 104, 62), Color3.fromRGB(14, 26, 12) }, rim = { Color3.fromRGB(244, 232, 186), Color3.fromRGB(130, 112, 64) }, ribbon = Color3.fromRGB(150, 40, 34), ribbonText = Color3.fromRGB(255, 236, 210), label = "STARTER", kicker = "BUNDLE" },
+	GoldenPack = { face = { Color3.fromRGB(126, 92, 30), Color3.fromRGB(24, 16, 6) }, rim = { Color3.fromRGB(255, 236, 170), Color3.fromRGB(150, 104, 30) }, ribbon = Color3.fromRGB(60, 38, 10), ribbonText = Color3.fromRGB(255, 226, 150), label = "GOLDEN PACK", kicker = "BUNDLE", rays = true },
+	SarpVip = { face = { Color3.fromRGB(118, 18, 24), Color3.fromRGB(18, 4, 6) }, rim = { Color3.fromRGB(255, 226, 140), Color3.fromRGB(150, 104, 30) }, ribbon = Color3.fromRGB(24, 8, 8), ribbonText = Color3.fromRGB(255, 120, 96), label = "SARP VIP", kicker = "BUNDLE", rays = true },
+	Everything = { face = { Color3.fromRGB(120, 70, 30), Color3.fromRGB(40, 8, 10) }, rim = { Color3.fromRGB(255, 236, 170), Color3.fromRGB(150, 104, 30) }, ribbon = Color3.fromRGB(150, 24, 30), ribbonText = Color3.fromRGB(255, 226, 150), label = "EVERYTHING", kicker = "BUNDLE", rays = true },
+	HikerSet = { face = { Color3.fromRGB(150, 116, 36), Color3.fromRGB(34, 34, 20) }, rim = { Color3.fromRGB(252, 244, 214), Color3.fromRGB(140, 124, 80) }, ribbon = Color3.fromRGB(46, 50, 30), ribbonText = Color3.fromRGB(252, 236, 170), label = "HIKER", kicker = "SET" },
+	NightWalkSet = { face = { Color3.fromRGB(34, 46, 92), Color3.fromRGB(6, 8, 18) }, rim = { Color3.fromRGB(214, 226, 255), Color3.fromRGB(100, 112, 150) }, ribbon = Color3.fromRGB(16, 20, 40), ribbonText = Color3.fromRGB(214, 226, 255), label = "NIGHT WALK", kicker = "SET" },
+	RoadTripSet = { face = { Color3.fromRGB(176, 86, 40), Color3.fromRGB(40, 14, 12) }, rim = { Color3.fromRGB(255, 230, 186), Color3.fromRGB(150, 92, 52) }, ribbon = Color3.fromRGB(40, 14, 12), ribbonText = Color3.fromRGB(255, 220, 170), label = "ROAD TRIP", kicker = "SET" },
 }
 
 local function round(frame)
@@ -666,6 +674,52 @@ function ICONS.SportsCar(icon, style, z)
 	sparkle(icon, 0.14, 0.2, 0.12, Color3.fromRGB(255, 240, 190), z + 8)
 end
 
+------------------------------------------------------------------ Bundles und Sets: Symbole aus den Einzel-Symbolen zusammengesetzt
+-- kleines Symbol eines anderen Logos in einem eigenen Feld (x, y = Mitte, size = Anteil des Symbol-Felds);
+-- `layer` ordnet die Felder untereinander (höher = weiter vorne)
+local function mini(icon, id, x, y, size, z, layer)
+	local field = shape(icon, x, y, size, size, Color3.new(0, 0, 0), z + layer, { BackgroundTransparency = 1 })
+	ICONS[id](field, LOGOS[id], z + layer)
+	return field
+end
+
+function ICONS.StarterPack(icon, style, z)
+	-- Mütze, Münze und Energieriegel: das, was im Starter Pack steckt
+	coinFace(icon, 0.76, 0.3, 0.36, z, nil)
+	mini(icon, "Beanie", 0.36, 0.36, 0.62, z, 1)
+	local bar = box(icon, 0.52, 0.8, 0.74, 0.18, Color3.fromRGB(196, 58, 44), z + 3, 0.3)
+	box(bar, 0.5, 0.5, 0.24, 1, Color3.fromRGB(244, 222, 170), z + 4, 0.1)
+	sparkle(icon, 0.12, 0.8, 0.12, Color3.fromRGB(255, 240, 200), z + 6)
+end
+function ICONS.GoldenPack(icon, style, z)
+	mini(icon, "GoldSuit", 0.5, 0.4, 0.82, z, 0)
+	mini(icon, "SportsCar", 0.5, 0.82, 0.52, z, 1)
+end
+function ICONS.SarpVip(icon, style, z)
+	mini(icon, "GildedHorror", 0.5, 0.4, 0.84, z, 0)
+	mini(icon, "SportsCar", 0.5, 0.82, 0.52, z, 1)
+end
+function ICONS.Everything(icon, style, z)
+	mini(icon, "GoldSuit", 0.28, 0.42, 0.62, z, 0)
+	mini(icon, "GildedHorror", 0.72, 0.42, 0.62, z, 1)
+	mini(icon, "SportsCar", 0.5, 0.84, 0.5, z, 2)
+end
+function ICONS.HikerSet(icon, style, z)
+	mini(icon, "RainJacket", 0.52, 0.52, 0.82, z, 0)
+	mini(icon, "Beanie", 0.16, 0.2, 0.38, z, 1)
+	mini(icon, "HikingBoots", 0.86, 0.84, 0.38, z, 2)
+end
+function ICONS.NightWalkSet(icon, style, z)
+	mini(icon, "DownJacket", 0.52, 0.52, 0.82, z, 0)
+	mini(icon, "Headlamp", 0.16, 0.2, 0.38, z, 1)
+	mini(icon, "Scarf", 0.86, 0.84, 0.38, z, 2)
+end
+function ICONS.RoadTripSet(icon, style, z)
+	mini(icon, "LeatherJacket", 0.52, 0.52, 0.82, z, 0)
+	mini(icon, "Cap", 0.16, 0.2, 0.38, z, 1)
+	mini(icon, "Sunglasses", 0.86, 0.84, 0.38, z, 2)
+end
+
 -- Münz-Pakete: mehr Münzen, je größer das Paket
 local function coinsIcon(icon, style, z)
 	if style.chest then
@@ -736,7 +790,8 @@ local function passLogo(view, id, big)
 	end
 	back.ClipsDescendants = true -- Strahlen nicht über den Rand
 	local z = view.ZIndex + 1
-	local holder = create("Frame", { Name = "Logo", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = z, Parent = back })
+	-- gleiche Fläche wie das Vorschaufenster (bei Bundle-Plakaten der Teil unter dem Titel)
+	local holder = create("Frame", { Name = "Logo", Position = view.Position, Size = view.Size, BackgroundTransparency = 1, ZIndex = z, Parent = back })
 	-- quadratische Fläche in der Mitte (alles darin in Anteilen)
 	local area = create("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.47), Size = UDim2.fromScale(0.92, 0.92), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundTransparency = 1, ZIndex = z, Parent = holder })
 	if style.rays then

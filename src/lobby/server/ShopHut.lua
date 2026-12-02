@@ -381,6 +381,7 @@ local function buildMirror(parent, block)
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 7
 	prompt.RequiresLineOfSight = false
+	prompt:SetAttribute("ShopTab", "Fitting") -- öffnet direkt die Anprobe („Try On“)
 	CollectionService:AddTag(prompt, "ShopHutPrompt")
 	prompt.Parent = glass
 end

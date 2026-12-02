@@ -1,8 +1,9 @@
 -- Shop und Kiosk in der Lobby (ein Fenster, zwei Sortimente):
 --   Shop  (Shop-Hütte, Knopf unten links): Bundles, Suits & Skins, Clothing, Passes, Coins
 --   Kiosk (Verkäufer am Kiosk):            Snacks und Extras (Wiederbelebungen)
--- Rechts ist die Anprobe: Wer etwas auswählt, sieht es sofort an der eigenen Figur (Kleidung
--- und Anzüge sammeln sich, bis man „Reset“ drückt). Mit der Maus kann man die Figur drehen.
+-- Karten zeigen Logos (3D lädt erst beim Anklicken). Rechts der Zettel: das angeklickte Teil allein an der
+-- eigenen Figur. Zusammen ausprobieren geht auf der eigenen Seite „Try On“ (auch über den Spiegel).
+-- Seitenwechsel schließt den Zettel und zieht in der Anprobe alles wieder aus. Figuren drehen mit der Maus.
 -- Jedes Teil hat zwei Preise zur Wahl: Münzen oder Robux.
 -- Stil wie der Rest der Lobby: warmes Dunkelbraun, Schreibmaschinenschrift für Titel, ruhig.
 
@@ -143,7 +144,7 @@ end
 
 -- Shop: Bundles
 local starter = ShopCatalog.STARTER_PACK
-add({ id = "StarterPack", kind = "Starter", tab = "Bundles", title = starter.title, description = starter.description, robux = starter.robux, firstRobux = starter.firstTimeRobux, productId = starter.productId, firstProductId = starter.firstTimeProductId, preview = { kind = "item", item = "Backpack" }, note = "First time only", once = true })
+add({ id = "StarterPack", kind = "Starter", tab = "Bundles", title = starter.title, description = starter.description, robux = starter.robux, firstRobux = starter.firstTimeRobux, productId = starter.productId, firstProductId = starter.firstTimeProductId, preview = { kind = "item", item = "Beanie" }, note = "First time only", once = true })
 for _, pack in ShopCatalog.PACKS do
 	local previews = { GoldenPack = { kind = "family" }, SarpVip = { kind = "sarp", skin = "GildedHorror" }, Everything = { kind = "everything" } }
 	local oldRobux
@@ -187,7 +188,8 @@ for _, pack in ShopCatalog.COIN_PACKS do
 	add({ id = pack.id, kind = "CoinPack", tab = "Coins", title = money(pack.coins) .. " coins", description = "Spend coins on suits, clothing and snacks.", robux = pack.robux, productId = pack.productId, logo = pack.id, note = pack.tag and (pack.tag:sub(1, 1) .. pack.tag:sub(2):lower()) or nil })
 end
 local boost = ShopCatalog.COIN_BOOST
-add({ id = boost.id, kind = "Boost", tab = "Coins", title = boost.title, description = boost.description, robux = boost.robux, productId = boost.productId, logo = boost.id })
+-- `soon`: Der Server schreibt den Boost noch nirgends gut (kein Kauf-Handler, keine Wirkung) – nicht verkaufen
+add({ id = boost.id, kind = "Boost", tab = "Coins", title = boost.title, description = boost.description, robux = boost.robux, productId = boost.productId, logo = boost.id, soon = true })
 -- Kiosk: Snacks und Extras
 for _, item in ShopCatalog.ITEMS do
 	add({ id = item.id, kind = "Item", tab = "Snacks", title = item.title, description = item.description .. "\nYou can use up to 3 snacks per round.", coins = item.coins, robux = item.robux, productId = item.productId, preview = { kind = "snack", item = item.id } })
@@ -196,7 +198,8 @@ for index, product in Config.PRODUCTS do
 	add({ id = "Product" .. index, kind = "Product", tab = "Extras", title = product.title, description = product.description, robux = product.robux, productId = product.id, preview = { kind = "revive", amount = product.amount, field = product.field } })
 end
 
-local SHOP_TABS = { { "Bundles", "Bundles" }, { "Skins", "Suits & Skins" }, { "Clothing", "Clothing" }, { "Passes", "Passes" }, { "Coins", "Coins" } }
+-- "Fitting" ist die Anprobe: eigene Seite, auf der man Anzug und Kleidung zusammen ausprobiert
+local SHOP_TABS = { { "Bundles", "Bundles" }, { "Skins", "Suits & Skins" }, { "Clothing", "Clothing" }, { "Passes", "Passes" }, { "Coins", "Coins" }, { "Fitting", "Try On" } }
 local KIOSK_TABS = { { "Snacks", "Snacks" }, { "Extras", "Extras" } }
 
 -- aktuelle und alte Preise: coins, robux, oldCoins, oldRobux
@@ -436,8 +439,21 @@ local function reviveModel(parent, amount)
 	end
 end
 
--- Anprobe: eigene Figur mit Anzug und Kleidung
+-- Anprobe (eigene Seite „Try On“): eigene Figur mit Anzug und Kleidung zusammen
 local fitting = { suit = nil, items = {} } -- items[slot] = id
+
+-- Detailansicht: jedes Teil allein an der eigenen Figur (getragener Anzug + nur dieses Teil),
+-- damit sich beim Durchklicken nichts ansammelt
+local function lookFor(entry)
+	local look = { suit = entry.trySuit or state.equipped.Player, items = {} }
+	for _, id in entry.tryItems or {} do
+		local item = ShopCatalog.find(id)
+		if item then
+			look.items[item.slot] = id
+		end
+	end
+	return look
+end
 
 local function fittingKey(suit, items)
 	local list = {}
@@ -566,18 +582,23 @@ local function show(viewport, model, yaw)
 	-- Podest unter dem Modell (dunkles Holz mit hellem Rand)
 	local radius = math.clamp(math.max(size.X, size.Z) * 0.52, 0.6, 6)
 	local bottom = cf.Position.Y - size.Y / 2
-	local function disc(height, r, color, material)
+	-- Oberkanten leicht versetzt: Podest knapp unter den Füßen, heller Rand noch etwas tiefer.
+	-- Lägen sie auf gleicher Höhe, flackern die Flächen gegeneinander (der „buggende“ Boden).
+	local gap = math.max(size.Y * 0.004, 0.012)
+	local function disc(height, r, top, color, material)
 		local part = Instance.new("Part")
 		part.Shape = Enum.PartType.Cylinder
 		part.Size = Vector3.new(height, r * 2, r * 2)
-		part.CFrame = CFrame.new(cf.Position.X, bottom - height / 2, cf.Position.Z) * CFrame.Angles(0, 0, math.rad(90))
+		part.CFrame = CFrame.new(cf.Position.X, top - height / 2, cf.Position.Z) * CFrame.Angles(0, 0, math.rad(90))
 		part.Color = color
 		part.Material = material
 		part.Anchored = true
+		part.CanCollide = false
 		part.Parent = world
 	end
-	disc(math.min(radius * 0.08, 0.25), radius, Color3.fromRGB(58, 42, 32), Enum.Material.Wood)
-	disc(radius * 0.02, radius * 1.03, Color3.fromRGB(150, 112, 60), Enum.Material.Wood)
+	local plinth = math.min(radius * 0.08, 0.25)
+	disc(plinth, radius, bottom - gap, Color3.fromRGB(58, 42, 32), Enum.Material.Wood)
+	disc(plinth * 0.5, radius * 1.03, bottom - gap * 2.5, Color3.fromRGB(150, 112, 60), Enum.Material.Wood)
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = 26
 	camera.Parent = viewport
@@ -1002,8 +1023,37 @@ local coffeeRing = create("Frame", { Name = "CoffeeRing", AnchorPoint = Vector2.
 local stageBack, stage = photo(detail, 13)
 stageBack.Name = "Stage"
 local stageHint = text({ Name = "Hint", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -8), Size = UDim2.fromOffset(120, 14), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = T.paperShade, Text = "Drag to turn", ZIndex = 15, Parent = stageBack })
-local resetButton = create("TextButton", { Name = "Reset", Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(84, 36), BackgroundColor3 = T.paper, AutoButtonColor = true, Font = T.titleFont, Text = "Reset", TextSize = 16, TextColor3 = T.ink, ZIndex = 15, Visible = false, Parent = stageBack }, { corner(3), create("UIStroke", { Color = T.ink, Thickness = 1, Transparency = 0.5 }) })
-local info = create("Frame", { Name = "Info", BackgroundTransparency = 1, ZIndex = 13, Parent = detail }, {
+-- Hinweis, solange nichts ausgewählt ist
+local emptyNote = text({ Name = "Empty", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(1, -60, 0, 80), Font = Enum.Font.SpecialElite, TextSize = 17, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = T.inkMuted, Text = "Pick something from the wall to see it here.", Visible = false, ZIndex = 13, Parent = detail })
+
+-- Seite „Try On“: links die Figur auf einem großen Foto, darunter „Reset“, rechts die Liste zum Anziehen
+local fittingPanel = create("Frame", { Name = "FittingRoom", BackgroundTransparency = 1, Visible = false, ZIndex = 12, Parent = root })
+local fitBack, fitView = photo(fittingPanel, 13)
+fitBack.Name = "FitStage"
+fitBack.Size = UDim2.new(0.46, 0, 1, -(T.touch + 10))
+local fitHint = text({ Name = "Hint", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -8), Size = UDim2.fromOffset(160, 14), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = T.paperShade, Text = "Drag to turn", ZIndex = 15, Parent = fitBack })
+local fitReset = create("TextButton", { Name = "Reset", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0.46, 0, 0, T.touch), BackgroundColor3 = T.paper, AutoButtonColor = true, Font = T.titleFont, Text = "Reset to my look", TextSize = 18, TextColor3 = T.ink, ZIndex = 13, Parent = fittingPanel }, { corner(4), create("UIStroke", { Color = T.ink, Thickness = 2, Transparency = 0.3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }) })
+local fitList = create("ScrollingFrame", {
+	Name = "List",
+	Position = UDim2.new(0.46, 16, 0, 0),
+	Size = UDim2.new(0.54, -16, 1, -28),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 6,
+	ScrollBarImageColor3 = T.paperShade,
+	ScrollBarImageTransparency = 0.4,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	ScrollingDirection = Enum.ScrollingDirection.Y,
+	ZIndex = 13,
+	Parent = fittingPanel,
+}, {
+	create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+	create("UIPadding", { PaddingRight = UDim.new(0, 12), PaddingLeft = UDim.new(0, 2), PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 8) }),
+})
+text({ Name = "Note", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0.46, 16, 1, 0), Size = UDim2.new(0.54, -16, 0, 20), Font = Enum.Font.SpecialElite, TextSize = 13, TextColor3 = T.paperShade, TextTruncate = Enum.TextTruncate.AtEnd, Text = "Just trying. Buy things on their own page.", ZIndex = 13, Parent = fittingPanel })
+
+local info =create("Frame", { Name = "Info", BackgroundTransparency = 1, ZIndex = 13, Parent = detail }, {
 	create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
 })
 local kindRow = create("Frame", { Name = "KindRow", Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 13, Parent = info }, {
@@ -1085,6 +1135,8 @@ local function applyLayout()
 	grid.Size = UDim2.fromOffset(gridW + 6, contentH + 10)
 	detail.Position = UDim2.fromOffset(W - pad - detailW, top)
 	detail.Size = UDim2.fromOffset(detailW, contentH)
+	fittingPanel.Position = UDim2.fromOffset(pad, top)
+	fittingPanel.Size = UDim2.fromOffset(W - 2 * pad, contentH)
 	local usable = gridW - 18
 	local columns = usable >= 600 and 3 or usable >= 300 and 2 or 1
 	local gap = compact and 10 or 14
@@ -1132,6 +1184,10 @@ local function fillPrice(row, entry, size, z)
 	if isOwned(entry) then
 		local wearing = entry.slot and state.equipped[entry.slot] == entry.id
 		text({ Size = UDim2.fromOffset(0, size + 6), AutomaticSize = Enum.AutomaticSize.X, Font = Enum.Font.SpecialElite, TextSize = size, TextColor3 = T.inkGreen, Text = wearing and "wearing it" or "in your bag", ZIndex = z, LayoutOrder = 1, Parent = row })
+		return
+	end
+	if entry.soon then
+		text({ Size = UDim2.fromOffset(0, size + 6), AutomaticSize = Enum.AutomaticSize.X, Font = Enum.Font.SpecialElite, TextSize = size, TextColor3 = T.inkMuted, Text = "coming soon", ZIndex = z, LayoutOrder = 1, Parent = row })
 		return
 	end
 	local coins, robux, oldCoins, oldRobux = prices(entry)
@@ -1182,13 +1238,14 @@ local function styleCard(card)
 	card.stampShown = owned
 end
 
-local select -- weiter unten
+local select, clearDetail -- weiter unten
 
 local thumbQueue = {}
--- Skins, Sportauto und Kleidung haben ein Logo: auf der Karte statt einer 3D-Figur, in der Detailansicht als
--- Platzhalter, bis die Figur mit dem Teil fertig aufgebaut ist.
+-- Skins, Sportauto, Kleidung, Bundles und Sets haben ein Logo: auf der Karte statt einer 3D-Figur, in der
+-- Detailansicht als Platzhalter, bis die Figur fertig aufgebaut ist.
+local LOGO_KINDS = { Skin = true, Clothing = true, Car = true, Pack = true, Outfit = true, Starter = true }
 local function previewLogoFor(entry)
-	if (entry.kind == "Skin" or entry.kind == "Clothing" or entry.kind == "Car") and ShopLogos.LOGOS[entry.id] then
+	if LOGO_KINDS[entry.kind] and ShopLogos.LOGOS[entry.id] then
 		return entry.id
 	end
 	return nil
@@ -1212,10 +1269,11 @@ local function makeCard(entry, order)
 	if entry.note then
 		-- gelber Notizzettel mit roter Schrift
 		-- unten rechts auf dem Bild, damit er den Plakat-Titel nicht verdeckt
-		local note = text({ Name = "Note", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -4, 0, (layout.thumbH or 130) + 2), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, Rotation = 4, Font = Enum.Font.SpecialElite, TextSize = 13, TextColor3 = T.stamp, Text = entry.note, ZIndex = 19, Parent = frame })
+		-- schmal und zweizeilig, damit er neben dem Logo in der Mitte bleibt und dessen Band nicht verdeckt
+		local note = text({ Name = "Note", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -6, 0, (layout.thumbH or 130) + 4), Size = UDim2.fromOffset(layout.compact and 64 or 78, 0), AutomaticSize = Enum.AutomaticSize.Y, Rotation = 4, Font = Enum.Font.SpecialElite, TextSize = layout.compact and 11 or 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = T.stamp, Text = entry.note, ZIndex = 19, Parent = frame })
 		note.BackgroundTransparency = 0
 		note.BackgroundColor3 = Color3.fromRGB(240, 222, 120)
-		create("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), Parent = note })
+		create("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3), Parent = note })
 	end
 	local titleY = (layout.thumbH or 130) + 14
 	text({ Name = "Title", Position = UDim2.fromOffset(12, titleY), Size = UDim2.new(1, -24, 0, layout.cardText + 4), Font = T.titleFont, TextSize = layout.cardText, TextColor3 = T.ink, TextTruncate = Enum.TextTruncate.AtEnd, Text = entry.title, ZIndex = 16, Parent = frame })
@@ -1259,35 +1317,15 @@ task.spawn(function()
 			local entry = card.entry
 			local model
 			if card.warmOnly then
-				-- nur vorbereiten (kommt in den Zwischenspeicher), nichts anzeigen: genau der Zustand, den das Anklicken ergibt
-				if entry.preview and entry.preview.kind == "fitting" then
-					local trial = { suit = entry.trySuit or fitting.suit, items = table.clone(fitting.items) }
-					for _, id in entry.tryItems or {} do
-						local item = ShopCatalog.find(id)
-						if item then
-							trial.items[item.slot] = id
-						end
-					end
-					previewFor(entry, trial)
-				else
-					previewFor(entry, fitting)
-				end
+				-- nur vorbereiten (kommt in den Zwischenspeicher), nichts anzeigen: genau das, was das Anklicken zeigt
+				previewFor(entry, lookFor(entry))
 				task.wait(0.05)
 				continue
 			end
-			if entry.kind == "Clothing" then
-				model = previewFor({ preview = { kind = "item", item = entry.id } }, fitting)
-			elseif entry.preview and entry.preview.kind == "fitting" then
-				local items = {}
-				for _, id in entry.tryItems or {} do
-					local item = ShopCatalog.find(id)
-					items[item.slot] = id
-				end
-				model = previewFor(entry, { suit = entry.trySuit, items = items })
-			else
-				model = previewFor(entry, fitting)
+			model = previewFor(entry, lookFor(entry))
+			if card.frame.Parent then
+				show(card.thumb, model, math.rad(-20))
 			end
-			show(card.thumb, model, math.rad(-20))
 		end
 		task.wait(card and 0.02 or 0.15)
 	end
@@ -1300,7 +1338,11 @@ local function styleTab(button, active)
 	button.Size = UDim2.new(0, 0, 0, active and T.touch or T.touch - 6)
 end
 
-local function showTab(tab)
+local openFitting -- weiter unten (Seite „Try On“)
+
+-- Reiter wechseln. Wer die Seite wechselt, schließt die Detailansicht und die Anprobe beginnt wieder bei der
+-- eigenen Figur (nichts wird auf die nächste Seite mitgenommen). `keep` = nur neu anordnen (Fenstergröße).
+local function showTab(tab, keep)
 	currentTab = tab
 	for id, button in tabButtons do
 		styleTab(button, id == tab)
@@ -1310,6 +1352,13 @@ local function showTab(tab)
 	end
 	table.clear(cards)
 	table.clear(thumbQueue)
+	if not keep then
+		clearDetail()
+	end
+	local fittingPage = tab == "Fitting"
+	grid.Visible = not fittingPage
+	detail.Visible = not fittingPage
+	openFitting(fittingPage, keep)
 	local order = 0
 	for _, entry in entries do
 		if entry.tab == tab then
@@ -1343,9 +1392,8 @@ local function buildTabs(list)
 		button:SetAttribute("Tilt", (index % 2 == 0) and 1.5 or -1.2)
 		alive(button, { hover = 1.06 })
 		button.Activated:Connect(function()
-			showTab(info_[1])
-			if cards[1] then
-				select(cards[1].entry)
+			if currentTab ~= info_[1] then
+				showTab(info_[1])
 			end
 		end)
 		tabButtons[info_[1]] = button
@@ -1358,28 +1406,13 @@ local function refreshStage()
 		return
 	end
 	local entry = selected
-	local model = previewFor(entry, fitting)
+	local model = previewFor(entry, lookFor(entry))
 	if selected ~= entry then
 		return
 	end
 	aimStage = show(stage, model, turn)
 	if model and previewLogoFor(entry) then
 		passLogo(stage, nil, true) -- Figur steht: Platzhalter-Logo weg
-	end
-	local wearing = fitting.suit ~= nil or next(fitting.items) ~= nil
-	resetButton.Visible = entry.preview ~= nil and entry.preview.kind == "fitting" and wearing
-end
-
--- Auswahl probiert Kleidung und Anzüge sofort an (sammelt sich auf der Figur)
-local function tryOn(entry)
-	if entry.trySuit then
-		fitting.suit = entry.trySuit
-	end
-	for _, id in entry.tryItems or {} do
-		local item = ShopCatalog.find(id)
-		if item then
-			fitting.items[item.slot] = id
-		end
 	end
 end
 
@@ -1490,6 +1523,13 @@ local function renderActions(entry)
 		statusLabel.Text = "In your bag: " .. (state.items[entry.id] or 0)
 		statusLabel.TextColor3 = T.inkMuted
 	end
+	if entry.soon then
+		-- noch ohne Wirkung im Spiel: nicht verkaufen
+		statusLabel.Text = "Coming soon."
+		statusLabel.TextColor3 = T.inkMuted
+		bigButton(rows, "Coming soon", "dim", 2, nil)
+		return
+	end
 	if entry.pack and not entry.coins and not entry.robux then
 		local pack = byId[entry.pack]
 		bigButton(rows, "See the " .. (pack and pack.title or "bundle"), "paper", 2, function()
@@ -1528,7 +1568,10 @@ function select(entry)
 	for _, card in cards do
 		styleCard(card)
 	end
-	tryOn(entry)
+	emptyNote.Visible = false
+	stageBack.Visible = true
+	info.Visible = true
+	actions.Visible = true
 	local rarity = entry.rarity and ShopCatalog.RARITIES[entry.rarity]
 	local kinds = { Skin = "Suit & skin", Car = "Car", Clothing = "Clothing", Outfit = "Clothing set", Pack = "Bundle", Starter = "Bundle", Pass = "Game pass", CoinPack = "Coins", Boost = "Boost", Item = "Snack", Product = "Extra" }
 	kindLabel.Text = (kinds[entry.kind] or "") .. (rarity and (" · " .. rarity.title:sub(1, 1) .. rarity.title:sub(2):lower()) or "")
@@ -1548,20 +1591,174 @@ function select(entry)
 	renderActions(entry)
 end
 
-resetButton.Activated:Connect(function()
+-- nichts ausgewählt: Zettel zeigt nur einen Hinweis, keine Figur wird geladen
+function clearDetail()
+	selected = nil
+	aimStage = nil
+	for _, card in cards do
+		styleCard(card)
+	end
+	stage:ClearAllChildren()
+	decoratePoster(stage, nil, true)
+	passLogo(stage, nil, true)
+	actions:ClearAllChildren()
+	stageBack.Visible = false
+	info.Visible = false
+	actions.Visible = false
+	emptyNote.Visible = true
+end
+
+------------------------------------------------------------------ Seite „Try On“ (Anprobe)
+-- Links die eigene Figur, rechts alle Anzüge und Kleidungsstücke zum An- und Ausziehen. Kaufen geht auf den
+-- normalen Seiten; hier wird nur ausprobiert. Beim Verlassen der Seite ist alles wieder ausgezogen.
+local FIT_SLOTS = { { "Head", "HEAD" }, { "Face", "FACE" }, { "Neck", "NECK" }, { "Jacket", "JACKET" }, { "Hands", "HANDS" }, { "Back", "BACK" }, { "Feet", "FEET" } }
+local fitToken = 0
+local aimFitting
+
+local function resetFitting()
 	fitting.suit = state.equipped.Player
 	table.clear(fitting.items)
-	refreshStage()
+end
+
+-- kleiner Hinweis rechts in der Zeile: gehört dir / Preis / im Bundle
+local function fitNoteFor(entry)
+	if isOwned(entry) then
+		return "yours", T.inkGreen
+	end
+	if entry.coins then
+		return money(entry.coins) .. " coins", T.inkMuted
+	end
+	if entry.pack and byId[entry.pack] then
+		return "in the " .. byId[entry.pack].title, T.inkMuted
+	end
+	return "", T.inkMuted
+end
+
+local function renderFitting()
+	fitToken += 1
+	local token = fitToken
+	local look = { suit = fitting.suit, items = table.clone(fitting.items) }
+	fitHint.Text = "Dressing up..."
+	task.spawn(function()
+		local model = previewFor({ preview = { kind = "fitting" } }, look)
+		if token ~= fitToken or currentTab ~= "Fitting" then
+			return
+		end
+		aimFitting = show(fitView, model, turn)
+		fitHint.Text = "Drag to turn"
+	end)
+end
+
+local fillFitList -- ruft sich nach jedem Klick selbst neu auf
+
+local function fitRow(label, note, noteColor, active, order, onClick)
+	local row = create("TextButton", { Name = "Row", Size = UDim2.new(1, 0, 0, T.touch), BackgroundColor3 = active and T.paper or T.paperShade, AutoButtonColor = true, Text = "", LayoutOrder = order, ZIndex = 14, Parent = fitList }, {
+		corner(3),
+		create("UIStroke", { Color = active and T.stamp or T.inkMuted, Thickness = active and 2 or 1, Transparency = active and 0 or 0.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+	})
+	-- Häkchen-Kästchen links: zeigt, ob das Teil gerade an der Figur ist
+	create("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = active and T.stamp or T.paper, ZIndex = 15, Parent = row }, {
+		corner(3),
+		create("UIStroke", { Color = active and T.stamp or T.inkMuted, Thickness = 1.5 }),
+	})
+	text({ Position = UDim2.fromOffset(40, 0), Size = UDim2.new(0.6, -40, 1, 0), Font = T.titleFont, TextSize = 17, TextColor3 = T.ink, TextTruncate = Enum.TextTruncate.AtEnd, Text = label, ZIndex = 15, Parent = row })
+	text({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.new(0.4, -12, 1, 0), Font = Enum.Font.SpecialElite, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = noteColor, Text = note, ZIndex = 15, Parent = row })
+	row.Activated:Connect(function()
+		onClick()
+		fillFitList()
+		renderFitting()
+	end)
+	return row
+end
+
+local function fitHeader(label, order)
+	text({ Size = UDim2.new(1, 0, 0, 22), Font = Enum.Font.SpecialElite, TextSize = 14, TextColor3 = T.paperShade, Text = label, LayoutOrder = order, ZIndex = 14, Parent = fitList })
+end
+
+function fillFitList()
+	for _, child in fitList:GetChildren() do
+		if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+			child:Destroy()
+		end
+	end
+	local order = 0
+	local function nextOrder()
+		order += 1
+		return order
+	end
+	fitHeader("SUIT", nextOrder())
+	fitRow("No suit", "", T.inkMuted, fitting.suit == nil, nextOrder(), function()
+		fitting.suit = nil
+	end)
+	for _, skin in ShopCatalog.SKINS do
+		local entry = byId[skin.id]
+		if skin.slot == "Player" and entry then
+			local note, color = fitNoteFor(entry)
+			fitRow(entry.title, note, color, fitting.suit == skin.id, nextOrder(), function()
+				fitting.suit = skin.id
+			end)
+		end
+	end
+	for _, slotInfo in FIT_SLOTS do
+		local slot = slotInfo[1]
+		local headerDone = false
+		for _, item in ShopCatalog.CLOTHING do
+			local entry = byId[item.id]
+			if item.slot == slot and entry then
+				if not headerDone then
+					fitHeader(slotInfo[2], nextOrder())
+					headerDone = true
+				end
+				local on = fitting.items[slot] == item.id
+				local note, color = fitNoteFor(entry)
+				fitRow(entry.title, note, color, on, nextOrder(), function()
+					fitting.items[slot] = (fitting.items[slot] ~= item.id) and item.id or nil
+				end)
+			end
+		end
+	end
+end
+
+-- Seite öffnen (show = true) oder verlassen; `keep` = nur neu anordnen, Anprobe behalten
+function openFitting(show_, keep)
+	fittingPanel.Visible = show_
+	if not keep then
+		fitToken += 1 -- eine noch ladende Figur nicht mehr anzeigen
+		resetFitting()
+		aimFitting = nil
+		fitView:ClearAllChildren()
+	end
+	if show_ then
+		fillFitList()
+		if not keep then
+			fitList.CanvasPosition = Vector2.zero
+		end
+		renderFitting()
+	end
+end
+
+fitReset.Activated:Connect(function()
+	resetFitting()
+	fillFitList()
+	renderFitting()
 end)
 
--- Figur mit der Maus (oder dem Finger) drehen
+-- Figur mit der Maus (oder dem Finger) drehen: in der Detailansicht und in der Anprobe
 local dragging = false
+local dragAim -- "detail" oder "fitting"
 local lastX
-stageBack.InputBegan:Connect(function(input)
+local function startDrag(input, which)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 		dragging = true
+		dragAim = which
 		lastX = input.Position.X
 	end
+end
+stageBack.InputBegan:Connect(function(input)
+	startDrag(input, "detail")
+end)
+fitBack.InputBegan:Connect(function(input)
+	startDrag(input, "fitting")
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -1573,8 +1770,9 @@ UserInputService.InputChanged:Connect(function(input)
 		local dx = input.Position.X - lastX
 		lastX = input.Position.X
 		turn -= dx * 0.012
-		if aimStage then
-			aimStage(turn)
+		local aim = dragAim == "fitting" and aimFitting or aimStage
+		if aim then
+			aim(turn)
 		end
 	end
 end)
@@ -1598,17 +1796,14 @@ local function setOpen(value, wantedMode, target)
 	buildTabs(mode == "kiosk" and KIOSK_TABS or SHOP_TABS)
 	titleLabel.Text = mode == "kiosk" and "Kiosk" or "Shop"
 	subtitle.Text = mode == "kiosk" and "Snacks for the long night. Max. 3 per round." or "Open late. Try anything on. No refunds."
-	fitting.suit = state.equipped.Player
-	table.clear(fitting.items)
 	local entry = target and byId[target]
 	local tabTarget = not entry and target or nil -- auch ein Reiter als Ziel ("Skins")
 	hud.Visible = false
 	overlay.Visible = true
+	-- immer frisch: nichts ausgewählt, Anprobe bei der eigenen Figur (es lädt erst etwas, wenn man klickt)
 	showTab(entry and entry.tab or tabTarget or currentTab or (mode == "kiosk" and "Snacks" or "Bundles"))
 	if entry then
 		select(entry)
-	elseif cards[1] then
-		select(cards[1].entry)
 	end
 	-- einblenden: Abdunklung und das Fenster federt auf (außer bei „weniger Bewegung“)
 	if not calm() then
@@ -1625,9 +1820,10 @@ end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	if open then
 		applyLayout()
-		showTab(currentTab)
-		if selected then
-			select(selected)
+		local keep = selected
+		showTab(currentTab, true)
+		if keep then
+			select(keep)
 		end
 	end
 end)
@@ -1635,7 +1831,7 @@ end)
 alive(hudButton, { shine = true, shineZ = 2, hover = 1.06 })
 alive(closeButton, { hover = 1.08 })
 alive(coinBox, { hover = 1.04 })
-alive(resetButton, { hover = 1.06 })
+alive(fitReset, { hover = 1.03 })
 
 -- Laterne flackert (nur solange offen)
 task.spawn(function()
@@ -1670,11 +1866,8 @@ closeButton.Activated:Connect(function()
 	setOpen(false)
 end)
 coinBox.Activated:Connect(function()
-	if mode == "shop" then
+	if mode == "shop" and currentTab ~= "Coins" then
 		showTab("Coins")
-		if cards[1] then
-			select(cards[1].entry)
-		end
 	end
 end)
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -1744,6 +1937,9 @@ local function onDataChanged()
 		end
 		if selected then
 			renderActions(selected)
+		end
+		if currentTab == "Fitting" then
+			fillFitList() -- „yours“ nach einem Kauf
 		end
 	end
 end

@@ -346,7 +346,8 @@ local function buildLeaderboard(parent)
 	})
 	Parts.text(gui, {
 		Name = "Subtitle",
-		Text = "Who survived the night?",
+		-- Das Spiel zählt noch keine Siege: ehrlich als „kommt bald“ kennzeichnen statt einer leeren Rangliste
+		Text = "Who survived the night? Coming soon.",
 		Font = Enum.Font.SpecialElite,
 		TextColor3 = Color3.fromRGB(200, 190, 175),
 		Size = UDim2.fromScale(0.9, 0.07),

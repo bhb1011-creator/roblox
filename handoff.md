@@ -974,3 +974,19 @@ Aus der Cloud geprüft: BUILD 12-01a, Revive-Produkt 3738191543 (30 R$), Pass �
 ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spiel. Universe weiter PRIVATE.
 - Beim Überschreiben der Lobby war ein zweites Studio-Fenster „Beta-Gästehaus“ (Team-Create-Sitzung) im Weg: erst schließen, dann „Publish As“.
 - NICHT getestet: echter Kauf online, Wechsel Lobby → Spiel online, Duo.
+
+## K2-2026-12-02b – Shop: Logos für Bundles, eigene Anprobe-Seite, Seitenwechsel setzt zurück (02.12.2026)
+- Bundles, Packs, Starter Pack und Kleidungs-Sets zeigen auf den Karten ein Logo (`ShopLogos`: StarterPack,
+  GoldenPack, SarpVip, Everything, HikerSet, NightWalkSet, RoadTripSet); 3D lädt erst beim Anklicken.
+- Detailansicht zeigt jedes Teil allein an der eigenen Figur (getragener Anzug + nur dieses Teil), nichts sammelt sich.
+- Neue Seite „Try On“ (Shop-Reiter, auch der Spiegel in der Hütte öffnet sie): Anzug + Kleidung zusammen anprobieren,
+  „Reset to my look“. Beim Seitenwechsel ist alles wieder ausgezogen, der Zettel rechts schließt sich.
+- Podest unter den Figuren flackerte (gleiche Höhe wie Füße und Rand) – jetzt leicht versetzt.
+- Starter-Pack-Vorschau zeigte den Rucksack (ist nicht drin) – jetzt die Mütze.
+- Coin Boost nicht mehr kaufbar („Coming soon“): Server hatte keinen Kauf-Handler, Robux wären ohne Gegenwert gewesen.
+- Rangliste in der Lobby: „Coming soon“ (das Spiel zählt noch keine Siege).
+- Getestet in Studio (LobbyTest.rbxl, Play): Logos, Anprobe, Zurücksetzen beim Seitenwechsel, Spiegel → Try On,
+  Podest-Höhen gemessen. 3D-Fenster selbst nur über Messwerte geprüft (Studio-Aufnahme zeigt keine ViewportFrames).
+- OFFEN (großer Punkt): Das Spiel (Place „Spiel“) liest die Shop-Daten nicht. Pässe (3 Hearts, 2x Coins, Strong
+  Flashlight, Supervision, VIP Car), Snacks, Wiederbelebungen und Skins wirken im Spiel noch nicht, Münzen gibt es
+  für Siege noch nicht. VIP Car (Lack/Radio/Hupe) fehlt auch in der Lobby. Nicht hochgeladen.
