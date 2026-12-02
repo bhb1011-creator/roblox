@@ -4,7 +4,7 @@
 -- `productId` / `passId` = 0 heißt: noch nicht im Creator Hub angelegt.
 local ShopCatalog = {}
 
-ShopCatalog.COINS_PER_WIN = 150 -- Münzen für das geschaffte Spiel (Boni kommen später)
+ShopCatalog.COINS_PER_WIN = 150 -- Münzen für das geschaffte Spiel (Kapitel2/ShopPerks.rewardWin)
 ShopCatalog.REVIVE_ROBUX = 30
 ShopCatalog.MAX_HEARTS = 2
 ShopCatalog.MAX_HEARTS_PASS = 3
@@ -36,9 +36,9 @@ ShopCatalog.CLOTHING = {
 -- Verbrauchsgegenstände (höchstens 3 pro Runde), Münzen ODER Robux
 ShopCatalog.ITEMS = {
 	{ id = "EnergyBar", title = "Energy Bar", description = "Run 20% faster for 20 seconds.", coins = 40, robux = 10, productId = 3738191873 },
-	{ id = "Coffee", title = "Coffee", description = "Endless sprint for 60 seconds.", coins = 50, robux = 10, productId = 3738191881 },
-	{ id = "MintGum", title = "Mint Gum", description = "Quiet steps for 60 seconds.", coins = 60, robux = 15, productId = 3738191893 },
-	{ id = "GummyBears", title = "Gummy Bears", description = "An arrow shows the way for 20 seconds.", coins = 200, robux = 40, productId = 3738191907 },
+	{ id = "Coffee", title = "Coffee", description = "Walk 10% faster for 60 seconds.", coins = 50, robux = 10, productId = 3738191881 },
+	{ id = "MintGum", title = "Mint Gum", description = "Quiet steps for 60 seconds: Sarp hears you only half as far.", coins = 60, robux = 15, productId = 3738191893 },
+	{ id = "GummyBears", title = "Gummy Bears", description = "An arrow points to the next thing you need, for 20 seconds.", coins = 200, robux = 40, productId = 3738191907 },
 	{ id = "XRayGlasses", title = "X-Ray Glasses", description = "See Sarp and every enemy through walls for 30 seconds.", coins = 400, robux = 75, productId = 3738191916 },
 }
 
@@ -46,7 +46,7 @@ ShopCatalog.ITEMS = {
 ShopCatalog.GAMEPASSES = {
 	{ id = "ThreeHearts", title = "3 Hearts", description = "Always start with 3 hearts instead of 2.", robux = 249, passId = 2104942729 },
 	{ id = "DoubleCoins", title = "2x Coins", description = "Earn double coins forever.", robux = 149, passId = 2107114719 },
-	{ id = "StrongFlashlight", title = "Strong Flashlight", description = "A much brighter, wider flashlight.", robux = 149, passId = 2107528328 },
+	{ id = "StrongFlashlight", title = "Strong Flashlight", description = "Your phone light shines much further and wider.", robux = 149, passId = 2107528328 },
 	{ id = "Supervision", title = "Supervision", description = "Items you can pick up glow through walls.", robux = 499, passId = 2104816769 },
 	{ id = "VipCar", title = "VIP Car", description = "Your own paint, radio and horn in the lobby car.", robux = 199, passId = 2104924741 },
 }
@@ -97,8 +97,8 @@ ShopCatalog.SPORTS_CAR = { id = "SportsCar", title = "Sports Car", description =
 
 -- Packs (nur Robux, besonders präsentiert)
 ShopCatalog.PACKS = {
-	{ id = "GoldenPack", title = "Golden Pack", description = "Golden suits for you and the whole Wagner family, a gold badge and the sports car.", robux = 999, badge = "Gold", productId = 3738192166, grants = { "GoldSuit", "SportsCar" } },
-	{ id = "SarpVip", title = "Sarp VIP Pack", description = "Sarp as the Gilded Horror, a VIP badge and the sports car.", robux = 499, badge = "SarpVip", productId = 3738192174, grants = { "GildedHorror", "SportsCar" } },
+	{ id = "GoldenPack", title = "Golden Pack", description = "Golden suits for you and the whole Wagner family and a gold badge. Sports car coming soon.", robux = 999, badge = "Gold", productId = 3738192166, grants = { "GoldSuit", "SportsCar" } },
+	{ id = "SarpVip", title = "Sarp VIP Pack", description = "Sarp as the Gilded Horror and a VIP badge. Sports car coming soon.", robux = 499, badge = "SarpVip", productId = 3738192174, grants = { "GildedHorror", "SportsCar" } },
 	{ id = "Everything", title = "Everything Bundle", description = "Golden Pack and Sarp VIP Pack together.", robux = 1249, productId = 3738192263, grants = { "GoldSuit", "GildedHorror", "SportsCar" }, tag = "Save 249 R$" },
 }
 

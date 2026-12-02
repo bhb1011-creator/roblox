@@ -339,7 +339,7 @@ function Kapitel2.run()
 		Size = UDim2.fromOffset(240, 54),
 		BackgroundColor3 = Color3.fromRGB(30, 26, 22),
 		BackgroundTransparency = 0.25,
-		Text = UserInputService.TouchEnabled and "Rauskommen" or "[E]  Come out",
+		Text = UserInputService.TouchEnabled and "Come out" or "[E]  Come out",
 		Font = Enum.Font.SpecialElite,
 		TextSize = 20,
 		TextColor3 = Color3.fromRGB(240, 220, 180),
@@ -351,7 +351,7 @@ function Kapitel2.run()
 	create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = leaveButton })
 	create("UIStroke", { Color = Color3.fromRGB(200, 170, 120), Thickness = 1.5, Parent = leaveButton })
 
-	-- Herzen oben rechts (3 fürs ganze Kapitel; der Server zählt sie im Attribut "Hearts")
+	-- Herzen oben rechts (2, mit Pass 3: Attribut "MaxHearts"; der Server zählt sie im Attribut "Hearts")
 	local heartsLabel = create("TextLabel", {
 		Name = "Hearts",
 		AnchorPoint = Vector2.new(1, 0),
@@ -374,12 +374,15 @@ function Kapitel2.run()
 			heartsLabel.Text = ""
 			return
 		end
-		heartsLabel.Text = string.rep("♥", hearts) .. string.rep("♡", math.max(3 - hearts, 0))
+		local most = math.max(player:GetAttribute("MaxHearts") or 2, hearts)
+		heartsLabel.Text = string.rep("♥", hearts) .. string.rep("♡", math.max(most - hearts, 0))
 	end
 	player:GetAttributeChangedSignal("Hearts"):Connect(showHearts)
+	player:GetAttributeChangedSignal("MaxHearts"):Connect(showHearts)
 	showHearts()
 
-	-- Game Over: schwarz, "Du wurdest getötet", Knopf "Try again"
+	-- Game Over: schwarz, "You were killed", Knöpfe "Revive" (gekaufte Wiederbelebung oder 30 R$),
+	-- "Back to lobby" und nur in Studio "Try again" (kostenlos, zum Testen)
 	local gameOverFrame = create("Frame", {
 		Name = "GameOver",
 		Size = UDim2.fromScale(1, 1),
@@ -423,7 +426,7 @@ function Kapitel2.run()
 		Position = UDim2.fromScale(0.5, 0.64),
 		Size = UDim2.fromOffset(260, 60),
 		BackgroundColor3 = Color3.fromRGB(60, 14, 12),
-		Text = "Try again",
+		Text = "Revive",
 		Font = Enum.Font.SpecialElite,
 		TextSize = 24,
 		TextColor3 = Color3.fromRGB(240, 220, 200),
@@ -448,6 +451,47 @@ function Kapitel2.run()
 		Parent = gameOverFrame,
 	})
 	create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = lobbyButton })
+	local reviveNote = create("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.555),
+		Size = UDim2.new(0.9, 0, 0, 24),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.SpecialElite,
+		Text = "Revive: keep playing right here with full hearts.",
+		TextSize = 18,
+		TextColor3 = Color3.fromRGB(170, 150, 135),
+		AutoLocalize = false,
+		Visible = false,
+		ZIndex = 21,
+		Parent = gameOverFrame,
+	})
+	local testButton = create("TextButton", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.86),
+		Size = UDim2.fromOffset(260, 48),
+		BackgroundColor3 = Color3.fromRGB(26, 24, 22),
+		Text = "Try again (Studio test)",
+		Font = Enum.Font.SpecialElite,
+		TextSize = 18,
+		TextColor3 = Color3.fromRGB(170, 160, 150),
+		AutoLocalize = false,
+		Visible = false,
+		ZIndex = 21,
+		Parent = gameOverFrame,
+	})
+	create("UICorner", { CornerRadius = UDim.new(0, 8), Parent = testButton })
+	-- Text des Revive-Knopfs: eigene Wiederbelebungen zuerst, sonst der Preis
+	local function reviveText()
+		local count = player:GetAttribute("Revives") or 0
+		if count > 0 then
+			retryButton.Text = "Revive  (" .. count .. " left)"
+		else
+			local shop = ReplicatedStorage:FindFirstChild("GameShop")
+			retryButton.Text = "Revive  ·  R$ " .. tostring(shop and shop:GetAttribute("ReviveRobux") or 30)
+		end
+	end
+	player:GetAttributeChangedSignal("Revives"):Connect(reviveText)
+	reviveText()
 	local function setFade(transparency, duration)
 		TweenService:Create(fade, TweenInfo.new(duration), { BackgroundTransparency = transparency }):Play()
 	end
@@ -974,8 +1018,18 @@ function Kapitel2.run()
 	leaveButton.Activated:Connect(leaveHide)
 	local restartEvent = remotes:WaitForChild("Restart", 10)
 	retryButton.Activated:Connect(function()
+		-- Wiederbeleben: der Server nimmt eine gekaufte Wiederbelebung oder öffnet den Kauf
+		local shop = ReplicatedStorage:FindFirstChild("GameShop")
+		local remote = shop and shop:FindFirstChild("Revive")
+		if remote then
+			remote:FireServer()
+		end
+	end)
+	testButton.Activated:Connect(function()
+		testButton.Visible = false
 		retryButton.Visible = false
 		lobbyButton.Visible = false
+		reviveNote.Visible = false
 		if restartEvent then
 			restartEvent:FireServer()
 		end
@@ -1229,8 +1283,11 @@ function Kapitel2.run()
 				TweenService:Create(gameOverText, TweenInfo.new(2), { TextTransparency = 0 }):Play()
 			end)
 			task.delay(3.5, function()
+				reviveText()
 				retryButton.Visible = true
+				reviveNote.Visible = true
 				lobbyButton.Visible = true
+				testButton.Visible = RunService:IsStudio()
 				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 				UserInputService.MouseIconEnabled = true
 			end)
@@ -1270,11 +1327,13 @@ function Kapitel2.run()
 			chapterTitle.Text = ""
 			showText(chapter, true, 0.8)
 		elseif kind == "retry" and player:GetAttribute("GameOver") and not message.restart then
-			-- (Game Over bleibt stehen, bis man "Try again" drückt)
+			-- (Game Over bleibt stehen, bis man wiederbelebt wird)
 		elseif kind == "retry" and gameOverFrame.Visible then
 			gameOverFrame.Visible = false
 			retryButton.Visible = false
 			lobbyButton.Visible = false
+			reviveNote.Visible = false
+			testButton.Visible = false
 			gameOverTitle.TextTransparency = 1
 			gameOverText.TextTransparency = 1
 			camera.CameraType = Enum.CameraType.Custom

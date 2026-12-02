@@ -20,6 +20,12 @@
       },
       "Natur": {
         "$path": "assets/natur"
+      },
+      "Shop": {
+        "$className": "Folder",
+        "Kleidung": {
+          "$path": "assets/shop/Kleidung"
+        }
       }
     },
     "ServerScriptService": {

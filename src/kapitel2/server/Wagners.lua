@@ -778,6 +778,21 @@ function Wagners.fromStudio(name, parent)
 	-- (liegt das Ziel nicht in der Welt, kurz in die Welt und danach umziehen)
 	local inWorld = parent and parent:IsDescendantOf(workspace)
 	model.Parent = inWorld and parent or workspace
+	-- Golden Pack: trägt ein Spieler den goldenen Anzug, ist die Familie auch in Gold
+	local okPerks, ShopPerks = pcall(require, script.Parent.ShopPerks)
+	if okPerks and ShopPerks.familyGold() then
+		local ShopCatalog = require(game:GetService("ReplicatedStorage").Shared.ShopCatalog)
+		for _, member in ShopCatalog.FAMILY_GOLD do
+			if member.name == name then
+				local okSkin, problem = pcall(function()
+					require(game:GetService("ReplicatedStorage").Shared.Skins).apply(model, "GoldSuit", member.options)
+				end)
+				if not okSkin then
+					warn("Golden Pack: " .. name .. " – " .. tostring(problem))
+				end
+			end
+		end
+	end
 	if name == "MrsWagner" then
 		holdCandle(model)
 	elseif name == "Lucy" then

@@ -17,6 +17,7 @@ local Mansion = require(script.Parent.Mansion)
 local Wagners = require(script.Parent.Wagners)
 local Night = require(script.Parent.Night)
 local World = require(script.Parent.World)
+local ShopPerks = require(script.Parent.ShopPerks)
 
 local Kapitel2 = {}
 
@@ -25,7 +26,7 @@ local GAP = 0.4 -- Pause zwischen zwei Sätzen
 local WAIT_FOR_GROUP = 10 -- Sekunden, die auf den zweiten Spieler gewartet wird
 local WALK_SPEED = 8 -- im Haus etwas langsamer
 local SNEAK_SPEED = 4 -- Schleichen (Taste C): leiser, Sarp hört einen nicht
-local MAX_HEARTS = 3 -- Leben fürs ganze Kapitel (jeder Angriff kostet eins)
+-- Leben fürs ganze Spiel: 2, mit dem Pass „3 Hearts“ 3 (ShopPerks.maxHearts)
 local DOOR_CRACK, DOOR_OPEN = math.rad(14), math.rad(88)
 local REMIND_AFTER, PULL_IN_AFTER = 18, 40 -- Sekunden, wenn jemand draußen bleibt
 
@@ -151,6 +152,8 @@ function Kapitel2.start()
 		end
 		return result
 	end
+	-- kurz auf die Shop-Daten warten (Golden Pack: Familie in Gold)
+	ShopPerks.waitForPlayers(6)
 	-- echte Figuren aus ReplicatedStorage.Wagners (assets/figuren), sonst die eingebauten
 	local mrs = build("Mrs. Wagner", function(folder)
 		return Wagners.fromStudio("MrsWagner", folder) or Wagners.buildMrs(folder)
@@ -477,7 +480,7 @@ function Kapitel2.start()
 		local index = table.find(Players:GetPlayers(), player) or 1
 		local cframe
 		if player:GetAttribute("Hearts") == nil then
-			player:SetAttribute("Hearts", MAX_HEARTS)
+			player:SetAttribute("Hearts", ShopPerks.maxHearts(player))
 		end
 		player:SetAttribute("CandleMode", candleMode ~= "normal" and candleMode or nil)
 		if candleMode == "none" then
@@ -514,13 +517,13 @@ function Kapitel2.start()
 	end
 
 	------------------------------------------------------------------ Herzen (Leben) und Game Over
-	-- Jeder Spieler hat 3 Herzen fürs ganze Kapitel. Jeder Angriff (Sarp erwischt einen, die
+	-- Jeder Spieler hat 2 Herzen (mit Pass 3) fürs ganze Spiel. Jeder Angriff (Sarp erwischt einen, die
 	-- Familie, die Explosion, Sterben) kostet eins, danach ist man wieder ganz gesund.
 	-- Keine Herzen mehr: Game Over (auf dem Client mit "Nochmal versuchen").
 	local function heartsOf(player)
 		local hearts = player:GetAttribute("Hearts")
 		if hearts == nil then
-			hearts = MAX_HEARTS
+			hearts = ShopPerks.maxHearts(player)
 			player:SetAttribute("Hearts", hearts)
 		end
 		return hearts
@@ -567,14 +570,22 @@ function Kapitel2.start()
 			event:FireClient(player, { type = "hint", text = "Back to lobby only works in the real game.", seconds = 3 })
 		end
 	end)
-	restartEvent.OnServerEvent:Connect(function(player)
+	-- Wiederbeleben (mit vollen Herzen an der letzten Stelle): eine gekaufte Wiederbelebung oder
+	-- ein Kauf für 30 R$ (ShopPerks). Kostenlos "Try again" nur beim Testen in Studio.
+	local function revivePlayer(player)
 		if not player:GetAttribute("GameOver") then
 			return
 		end
 		player:SetAttribute("GameOver", nil)
-		player:SetAttribute("Hearts", MAX_HEARTS)
+		player:SetAttribute("Hearts", ShopPerks.maxHearts(player))
 		spawnPlayer(player)
 		event:FireClient(player, { type = "retry", restart = true })
+	end
+	ShopPerks.setReviveHandler(revivePlayer)
+	restartEvent.OnServerEvent:Connect(function(player)
+		if RunService:IsStudio() then
+			revivePlayer(player)
+		end
 	end)
 
 	-- Steht jemand noch draußen (oder dort, wo die Tür zufällt)?
@@ -832,7 +843,7 @@ function Kapitel2.start()
 		end
 		bed.taken = player
 		lying[player] = bed
-		bed.prompt.ActionText = "Aufstehen"
+		bed.prompt.ActionText = "Get up"
 		humanoid.WalkSpeed = 0
 		humanoid.AutoRotate = false
 		humanoid.PlatformStand = true
@@ -1317,7 +1328,7 @@ function Kapitel2.start()
 	end)
 	-- Klopfen: Hinweis an der Tür (E drücken oder antippen)
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Klopfen"
+	prompt.ActionText = "Knock"
 	prompt.ObjectText = "Front door"
 	prompt.HoldDuration = 0.25
 	prompt.MaxActivationDistance = 8

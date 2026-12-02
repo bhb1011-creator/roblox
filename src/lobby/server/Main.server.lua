@@ -16,6 +16,7 @@ local PlayerData = require(script.Parent.PlayerData)
 local PlayMenu = require(script.Parent.PlayMenu)
 local Purchases = require(script.Parent.Purchases)
 local ShopService = require(script.Parent.ShopService)
+local ShopBadges = require(script.Parent.ShopBadges)
 local ShopHut = require(script.Parent.ShopHut)
 local TestMenu = require(script.Parent.TestMenu)
 
@@ -33,6 +34,7 @@ for _, player in Players:GetPlayers() do
 	task.spawn(PlayerData.load, player)
 end
 ShopService.init()
+ShopBadges.init() -- Abzeichen aus den Packs über dem Kopf
 Purchases.init(notify)
 PlayMenu.init(remotes, notify)
 TestMenu.init() -- nur in Studio

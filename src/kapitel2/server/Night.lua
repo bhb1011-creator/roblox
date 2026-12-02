@@ -367,7 +367,7 @@ function Night.run(ctx)
 		ctx.setCandleAway(player, false)
 		spot.occupant = nil
 		if spot.promptObject then
-			spot.promptObject.ActionText = "Verstecken"
+			spot.promptObject.ActionText = "Hide"
 			spot.promptObject.Enabled = promptsOn
 		end
 		local root, humanoid = rootOf(player)
@@ -394,7 +394,7 @@ function Night.run(ctx)
 		hidden[player] = spot
 		spot.occupant = player
 		ctx.setCandleAway(player, true)
-		spot.promptObject.ActionText = "Rauskommen"
+		spot.promptObject.ActionText = "Come out"
 		spot.promptObject.Enabled = false -- rauskommen: E oder Leertaste (Remote "LeaveHide")
 		humanoid.WalkSpeed = 0
 		humanoid.AutoRotate = false
@@ -422,7 +422,7 @@ function Night.run(ctx)
 		part.Parent = holder
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ObjectText = LABELS[spot.name] or spot.name
-		prompt.ActionText = "Verstecken"
+		prompt.ActionText = "Hide"
 		prompt.HoldDuration = 0.3
 		prompt.MaxActivationDistance = 7
 		prompt.RequiresLineOfSight = false
@@ -967,7 +967,7 @@ function Night.run(ctx)
 	if axePart then
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ObjectText = "Axe"
-		prompt.ActionText = "Nehmen"
+		prompt.ActionText = "Take"
 		prompt.HoldDuration = 0.4
 		prompt.MaxActivationDistance = 7
 		prompt.RequiresLineOfSight = false

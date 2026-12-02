@@ -21,6 +21,7 @@ local Mansion = require(script.Parent.Mansion)
 local Wagners = require(script.Parent.Wagners)
 local SarpStage2 = require(script.Parent.SarpStage2)
 local Kapitel3 = require(script.Parent.Kapitel3)
+local ShopPerks = require(script.Parent.ShopPerks)
 
 local Escape = {}
 
@@ -160,7 +161,7 @@ function Escape.run(kit)
 		ctx.setCandleAway(player, false)
 		spot.occupant = nil
 		if spot.promptObject then
-			spot.promptObject.ActionText = "Verstecken"
+			spot.promptObject.ActionText = "Hide"
 			spot.promptObject.Enabled = true
 		end
 		local root, humanoid = rootOf(player)
@@ -187,7 +188,7 @@ function Escape.run(kit)
 		hidden[player] = spot
 		spot.occupant = player
 		ctx.setCandleAway(player, true)
-		spot.promptObject.ActionText = "Rauskommen"
+		spot.promptObject.ActionText = "Come out"
 		spot.promptObject.Enabled = false -- rauskommen: E oder Leertaste (Remote "LeaveHide")
 		humanoid.WalkSpeed = 0
 		humanoid.AutoRotate = false
@@ -222,7 +223,7 @@ function Escape.run(kit)
 		part.Parent = holder
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ObjectText = spot.label or ({ Tisch = "Under the table", Vorhang = "Behind the curtain" })[spot.name] or spot.name
-		prompt.ActionText = "Verstecken"
+		prompt.ActionText = "Hide"
 		prompt.HoldDuration = 0.3
 		prompt.MaxActivationDistance = 6
 		prompt.RequiresLineOfSight = false
@@ -559,7 +560,9 @@ function Escape.run(kit)
 		pcall(function()
 			moving = humanoid.MoveDirection.Magnitude > 0.1
 		end)
-		if moving and not sneaking and distance < HEAR_DISTANCE then
+		-- Kaugummi (Shop): Sarp hört einen nur halb so weit
+		local hearing = ShopPerks.isQuiet(player) and HEAR_DISTANCE * 0.5 or HEAR_DISTANCE
+		if moving and not sneaking and distance < hearing then
 			return true -- gehört
 		end
 		local lightOn = player:GetAttribute("CandleMode") == "red" and not player:GetAttribute("LightOff")
@@ -1091,7 +1094,7 @@ function Escape.run(kit)
 			outline.Parent = model
 			local prompt = Instance.new("ProximityPrompt")
 			prompt.ObjectText = LABELS[kind]
-			prompt.ActionText = "Nehmen"
+			prompt.ActionText = "Take"
 			prompt.HoldDuration = 0.5
 			prompt.MaxActivationDistance = 7
 			prompt.RequiresLineOfSight = false
@@ -1281,8 +1284,8 @@ function Escape.run(kit)
 	pultPart.CFrame = room.pultPrompt
 	pultPart.Parent = holder
 	local pultPrompt = Instance.new("ProximityPrompt")
-	pultPrompt.ObjectText = "Pult"
-	pultPrompt.ActionText = "Ablegen"
+	pultPrompt.ObjectText = "Workbench"
+	pultPrompt.ActionText = "Put down"
 	pultPrompt.HoldDuration = 0.4
 	pultPrompt.MaxActivationDistance = 7
 	pultPrompt.RequiresLineOfSight = false
@@ -1329,7 +1332,7 @@ function Escape.run(kit)
 			if items.chemicals.placed and items.powder.placed then
 				bombStep = "build"
 				phase = "bomb"
-				pultPrompt.ActionText = "Zusammenbauen"
+				pultPrompt.ActionText = "Assemble"
 				pultPrompt.HoldDuration = 2
 				lineAsync("bothPlaced")
 				hint("Hold E at the desk: assemble.", 5)
@@ -1520,7 +1523,7 @@ function Escape.run(kit)
 	keyLight.Parent = keyModel.PrimaryPart
 	local keyPrompt = Instance.new("ProximityPrompt")
 	keyPrompt.ObjectText = "Key"
-	keyPrompt.ActionText = "Nehmen"
+	keyPrompt.ActionText = "Take"
 	keyPrompt.HoldDuration = 0.4
 	keyPrompt.MaxActivationDistance = 7
 	keyPrompt.RequiresLineOfSight = false

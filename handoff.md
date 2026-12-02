@@ -990,3 +990,26 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - OFFEN (großer Punkt): Das Spiel (Place „Spiel“) liest die Shop-Daten nicht. Pässe (3 Hearts, 2x Coins, Strong
   Flashlight, Supervision, VIP Car), Snacks, Wiederbelebungen und Skins wirken im Spiel noch nicht, Münzen gibt es
   für Siege noch nicht. VIP Car (Lack/Radio/Hupe) fehlt auch in der Lobby. Nicht hochgeladen.
+
+## K2-2026-12-02c – Shop-Käufe wirken im Spiel (UNTERBROCHEN am 02.12.2026, morgen weiter)
+- Neu: `src/kapitel2/server/ShopPerks.lua` (+ `ShopPerksStart.server.lua`) lädt im Spiel die Shop-Daten
+  (PlayerData liegt jetzt in `src/shared/PlayerData.lua`, Lobby-Datei leitet nur weiter).
+- Herzen: 2, mit Pass „3 Hearts“ 3 (Attribut MaxHearts; Anzeige in Scene.lua passt sich an).
+- Game Over: „Revive“ nimmt eine gekaufte Wiederbelebung, sonst Kauf 30 R$ (ProcessReceipt im Spiel, nur
+  Revive-Produkte). Partner kann mit Knopf „Revive <Name>“ wiederbeleben. Kostenlos „Try again“ nur in Studio.
+- Snacks: Leiste rechts (Tasten 1–5), max. 3 pro Runde. Energy Bar +20 % (20 s), Coffee +10 % (60 s, Text
+  geändert – es gibt kein Sprinten), Mint Gum (Sarp hört nur halb so weit, Escape.lua), Gummy Bears (Pfeil zum
+  nächsten Ding mit Prompt), X-Ray (Sarp/Familie rot durch Wände). Client: `src/kapitel2/client/ShopPerks.client.lua`.
+- Pässe: Supervision (Dinge mit „Take“ leuchten, 60 Studs), Strong Flashlight (Handylicht Kapitel 1 heller),
+  2x Coins (150 bzw. 300 Münzen am Ende von Kapitel 3, `ShopPerks.rewardWin`).
+- Skins/Kleidung: Anzug + Kleidung an der Spielfigur (`src/shared/Outfit.lua`, geschweißt; Schuhe = Füße aus Leder),
+  Sarp-Skin (erster Spieler) in SarpStage2, Familie in Gold wenn jemand den Golden Suit trägt (Wagners.fromStudio).
+  Lobby: Kleidung „Wear“ ging vorher gar nicht (Server lehnte ab) – jetzt erlaubt; im Lobby-Auto angezogen.
+- Lobby: Abzeichen GOLD / SARP VIP über dem Kopf (`ShopBadges.lua`). Sportwagen und Pass VIP Car = „Coming soon“
+  (keine Wirkung vorhanden), Pack-Texte angepasst. Deutsche Prompt-Texte im Spiel übersetzt (Hide, Take, Knock …).
+- GETESTET (SpielTest, Teststart tuer1): Laden, Herzen 3, Snacks (Tempo 8→9,6 und zurück, X-Ray 5 Feinde, Axt
+  leuchtet, Pfeil), 3-Snack-Grenze, 3× sterben → Game Over → Revive (1 übrig) → weiter mit 3 Herzen, Kleidung/Anzug
+  an der Figur, Shadow/Gilded Sarp, Familie Gold. Keine Skriptfehler.
+- NOCH NICHT GETESTET / OFFEN: Lobby (Kleidung anziehen, Abzeichen) – LobbyTest war gerade am Öffnen;
+  Revive-Kauf mit Robux, Partner-Revive im Duo, Münzen am Spielende, Aussehen der Kleidung (nur Daten geprüft),
+  Handy-Layout. Sportwagen/VIP Car bauen. Nicht hochgeladen.

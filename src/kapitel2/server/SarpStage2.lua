@@ -83,6 +83,23 @@ local function buildReal(parent)
 	end
 	addAura(model)
 	model.Parent = parent
+	-- Sarp-Skin aus dem Shop (trägt der erste Spieler einen, sieht Sarp für alle so aus)
+	local okPerks, ShopPerks = pcall(require, script.Parent.ShopPerks)
+	local skinId = okPerks and ShopPerks.sarpSkin()
+	if skinId then
+		local okSkin, problem = pcall(function()
+			local Skins = require(game:GetService("ReplicatedStorage").Shared.Skins)
+			local onWorld = model:IsDescendantOf(workspace)
+			if not onWorld then
+				model.Parent = workspace -- der Skin misst die Körperform mit Strahlen
+			end
+			Skins.apply(model, skinId)
+			model.Parent = parent
+		end)
+		if not okSkin then
+			warn("Sarp-Skin " .. skinId .. " ging nicht: " .. tostring(problem))
+		end
+	end
 	return model
 end
 

@@ -94,19 +94,29 @@ local function buyWithCoins(player, id)
 	return false, reason
 end
 
+-- Plätze: "Player" und "Sarp" (Skins) und die Kleidungsplätze (Head, Face, Neck, Back, Jacket, Hands, Feet)
+local CLOTHING_SLOTS = {}
+for _, item in ShopCatalog.CLOTHING do
+	CLOTHING_SLOTS[item.slot] = true
+end
+
 local function equip(player, slot, id)
-	if (slot ~= "Player" and slot ~= "Sarp") or busy(player) then
+	if type(slot) ~= "string" or not (slot == "Player" or slot == "Sarp" or CLOTHING_SLOTS[slot]) then
+		return false, "This doesn't fit here."
+	end
+	if busy(player) then
 		return false, "Please wait a moment."
 	end
 	if id ~= nil then
 		local entry, kind = ShopCatalog.find(id)
-		if kind ~= "Skin" or entry.slot ~= slot then
-			return false, "This skin doesn't fit here."
+		local fits = entry and entry.slot == slot and (kind == "Skin" or kind == "Clothing")
+		if not fits then
+			return false, "This doesn't fit here."
 		end
 	end
 	return PlayerData.update(player, function(data)
 		if id ~= nil and not data.Owned[id] then
-			return false, "You don't own this skin yet."
+			return false, "You don't own this yet."
 		end
 		data.Equipped[slot] = id
 		return true

@@ -8,6 +8,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local PlayerFigure = require(ReplicatedStorage.Shared.PlayerFigure)
 local ShopCatalog = require(ReplicatedStorage.Shared.ShopCatalog)
 local Skins = require(ReplicatedStorage.Shared.Skins)
+local Outfit = require(ReplicatedStorage.Shared.Outfit)
+local PlayerData = require(ReplicatedStorage.Shared.PlayerData)
 local Car = require(script.Parent.Car)
 local Layout = require(script.Parent.Layout)
 local Road = require(script.Parent.Road)
@@ -256,6 +258,11 @@ local function setupCar(index, carConfig, parent)
 					if skinId and player.Character then
 						local skin = ShopCatalog.find(skinId)
 						Skins.apply(player.Character, skinId, skin and skin.options)
+					end
+					-- und die getragene Kleidung
+					local saved = PlayerData.get(player)
+					if saved and player.Character then
+						Outfit.dress(player.Character, saved.Equipped)
 					end
 					local newHumanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 					if newHumanoid and not info.seat.Occupant then

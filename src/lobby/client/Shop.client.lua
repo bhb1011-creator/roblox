@@ -28,6 +28,7 @@ local ShopCatalog = require(Shared:WaitForChild("ShopCatalog"))
 local RealFigure = require(Shared:WaitForChild("RealFigure"))
 local Skins = require(Shared:WaitForChild("Skins"))
 local SportsCar = require(Shared:WaitForChild("SportsCar"))
+local Outfit = require(Shared:WaitForChild("Outfit"))
 local remotes = ReplicatedStorage:WaitForChild("ShopRemotes")
 
 local player = Players.LocalPlayer
@@ -175,14 +176,16 @@ for _, skin in ShopCatalog.SKINS do
 	add({ id = skin.id, kind = "Skin", tab = "Skins", title = skin.title, description = skin.description, coins = skin.coins, robux = skin.robux, productId = skin.productId, pack = skin.pack, slot = skin.slot, rarity = skin.rarity, preview = preview, trySuit = skin.slot == "Player" and skin.id or nil, once = true })
 end
 local car = ShopCatalog.SPORTS_CAR
-add({ id = car.id, kind = "Car", tab = "Skins", title = car.title, description = car.description, coins = car.coins, robux = car.robux, productId = car.productId, rarity = car.rarity, preview = { kind = "car" }, once = true })
+-- `soon`: Der Sportwagen hat im Spiel noch keine Wirkung (kein Code dafür) – nicht einzeln verkaufen
+add({ id = car.id, kind = "Car", tab = "Skins", title = car.title, description = car.description, coins = car.coins, robux = car.robux, productId = car.productId, rarity = car.rarity, preview = { kind = "car" }, once = true, soon = true })
 -- Shop: Kleidung
 for _, item in ShopCatalog.CLOTHING do
-	add({ id = item.id, kind = "Clothing", tab = "Clothing", title = item.title, description = "Clothing for your character. Wearing it in the game comes soon.", coins = item.coins, robux = item.robux, productId = item.productId, rarity = item.rarity, slot = item.slot, preview = { kind = "fitting" }, tryItems = { item.id }, once = true })
+	add({ id = item.id, kind = "Clothing", tab = "Clothing", title = item.title, description = "Clothing for your character. Wear it in the game – in Duo your partner sees it.", coins = item.coins, robux = item.robux, productId = item.productId, rarity = item.rarity, slot = item.slot, preview = { kind = "fitting" }, tryItems = { item.id }, once = true })
 end
 -- Shop: Pässe und Münzen
 for _, pass in ShopCatalog.GAMEPASSES do
-	add({ id = pass.id, kind = "Pass", tab = "Passes", title = pass.title, description = pass.description, robux = pass.robux, passId = pass.passId, logo = pass.id, once = true })
+	-- VIP Car: Lack, Radio und Hupe gibt es noch nicht – nicht verkaufen
+	add({ id = pass.id, kind = "Pass", tab = "Passes", title = pass.title, description = pass.description, robux = pass.robux, passId = pass.passId, logo = pass.id, once = true, soon = pass.id == "VipCar" or nil })
 end
 for _, pack in ShopCatalog.COIN_PACKS do
 	add({ id = pack.id, kind = "CoinPack", tab = "Coins", title = money(pack.coins) .. " coins", description = "Spend coins on suits, clothing and snacks.", robux = pack.robux, productId = pack.productId, logo = pack.id, note = pack.tag and (pack.tag:sub(1, 1) .. pack.tag:sub(2):lower()) or nil })
@@ -286,78 +289,9 @@ local function clothingTemplate(id)
 	return folder and folder:FindFirstChild(id)
 end
 
--- ein Kleidungsstück an die Figur hängen (ungefähr passend, nur für die Anprobe)
+-- ein Kleidungsstück an die Figur hängen (Anprobe: nur hingestellt, siehe Shared/Outfit.lua)
 local function wear(model, id)
-	local item = ShopCatalog.find(id)
-	local template = clothingTemplate(id)
-	local root = model:FindFirstChild("HumanoidRootPart")
-	local head = model:FindFirstChild("Head")
-	if not (item and template and root and head) then
-		return
-	end
-	local rot = root.CFrame.Rotation
-	local headTop = head.Position.Y + head.Size.Y * 0.5
-	local headBottom = head.Position.Y - head.Size.Y * 0.42
-	local lower = model:FindFirstChild("LowerTorso")
-	local hip = lower and (lower.Position.Y - lower.Size.Y * 0.2) or headBottom - 2
-	local front = root.CFrame.LookVector -- Blickrichtung der Figur
-	local function place(name, size, cf)
-		local part = template:Clone()
-		part.Name = "Try_" .. name
-		part.Anchored = true
-		part.CanCollide = false
-		part.Size = size
-		part.CFrame = cf
-		part.Parent = model
-		return part
-	end
-	local function scaledTo(axis, value)
-		local s = template.Size
-		local k = value / s[axis]
-		return s * k
-	end
-	local headWidth = math.min(head.Size.X, head.Size.Z) * 1.1
-	if item.slot == "Head" then
-		local size = scaledTo("X", headWidth * (id == "Headlamp" and 1.08 or 1.18))
-		local y = id == "Headlamp" and (head.Position.Y + head.Size.Y * 0.12) or (headTop - size.Y * 0.42)
-		place(id, size, CFrame.new(head.Position.X, y, head.Position.Z) * rot)
-	elseif item.slot == "Face" then
-		local size = scaledTo("X", headWidth * 1.02)
-		local pos = head.Position + Vector3.new(0, head.Size.Y * 0.08, 0) + front * (head.Size.Z * 0.36)
-		place(id, size, CFrame.new(pos) * rot)
-	elseif item.slot == "Neck" then
-		local size = scaledTo("X", headWidth * 1.8)
-		local pos = Vector3.new(head.Position.X, headBottom - size.Y * 0.35, head.Position.Z) + front * 0.1
-		place(id, size, CFrame.new(pos) * rot)
-	elseif item.slot == "Back" then
-		local size = scaledTo("Y", (headBottom - hip) * 0.85)
-		local torso = model:FindFirstChild("UpperTorso")
-		local center = torso and torso.Position or root.Position
-		local pos = Vector3.new(center.X, (headBottom + hip) / 2, center.Z) - front * (0.35 + size.Z * 0.45)
-		place(id, size, CFrame.new(pos) * rot)
-	elseif item.slot == "Jacket" then
-		local size = scaledTo("Y", (headBottom - hip) * 1.18)
-		local torso = model:FindFirstChild("UpperTorso")
-		local center = torso and torso.Position or root.Position
-		place(id, size, CFrame.new(center.X, (headBottom + hip) / 2 - size.Y * 0.04, center.Z) * rot)
-	elseif item.slot == "Hands" then
-		for _, side in { "Left", "Right" } do
-			local hand = model:FindFirstChild(side .. "Hand")
-			if hand then
-				local size = scaledTo("Y", hand.Size.Y * 1.15)
-				place(id .. side, size, CFrame.new(hand.Position) * rot)
-			end
-		end
-	elseif item.slot == "Feet" then
-		local left, right = model:FindFirstChild("LeftFoot"), model:FindFirstChild("RightFoot")
-		if left and right then
-			local span = (left.Position - right.Position).Magnitude + math.max(left.Size.X, right.Size.X)
-			local size = scaledTo("X", span * 1.05)
-			local bottom = math.min(left.Position.Y - left.Size.Y / 2, right.Position.Y - right.Size.Y / 2)
-			local mid = (left.Position + right.Position) / 2
-			place(id, size, CFrame.new(mid.X, bottom + size.Y / 2, mid.Z) * rot)
-		end
-	end
+	Outfit.wear(model, id, false)
 end
 
 -- kleine gebaute Modelle für Snacks, Pässe, Münzen
