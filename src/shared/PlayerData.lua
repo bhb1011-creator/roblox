@@ -9,6 +9,9 @@ local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 
+local Config = require(script.Parent.Config)
+local ShopCatalog = require(script.Parent.ShopCatalog)
+
 local PlayerData = {}
 
 local STORE_NAME = "PlayerData_v1"
@@ -45,6 +48,42 @@ local function normalize(saved)
 	return saved
 end
 
+-- Tester (Config.TESTERS) besitzen alles. Wird bei jedem Laden und Speichern ergänzt.
+local TESTER_ITEMS, TESTER_COINS, TESTER_REVIVES = 9, 100000, 9
+
+function PlayerData.isTester(userId)
+	return table.find(Config.TESTERS or {}, userId) ~= nil
+end
+
+local function unlockAll(data)
+	for _, list in { ShopCatalog.CLOTHING, ShopCatalog.GAMEPASSES, ShopCatalog.SKINS, ShopCatalog.PACKS, ShopCatalog.OUTFITS } do
+		for _, entry in list do
+			data.Owned[entry.id] = true
+			for _, id in entry.grants or {} do
+				data.Owned[id] = true
+			end
+			for _, id in entry.items or {} do
+				data.Owned[id] = true
+			end
+		end
+	end
+	data.Owned[ShopCatalog.SPORTS_CAR.id] = true
+	data.Owned.StarterPack = true
+	for _, item in ShopCatalog.ITEMS do
+		data.Items[item.id] = math.max(data.Items[item.id] or 0, TESTER_ITEMS)
+	end
+	data.Coins = math.max(data.Coins, TESTER_COINS)
+	data.Revives = math.max(data.Revives, TESTER_REVIVES)
+end
+
+local function prepare(userId, saved)
+	saved = normalize(saved)
+	if PlayerData.isTester(userId) then
+		unlockAll(saved)
+	end
+	return saved
+end
+
 local function publish(player, data)
 	player:SetAttribute("Revives", data.Revives)
 	player:SetAttribute("Rebirths", data.Rebirths)
@@ -58,13 +97,17 @@ function PlayerData.load(player)
 	if store then
 		local ok, saved = pcall(store.GetAsync, store, keyFor(player.UserId))
 		if ok then
-			data = normalize(saved)
+			data = prepare(player.UserId, saved)
 		else
 			warn("Spielerdaten konnten nicht geladen werden:", saved)
 		end
 	elseif RunService:IsStudio() then
 		data.Coins = STUDIO_TEST_COINS
 		player:SetAttribute("TestCoins", true)
+	end
+	if PlayerData.isTester(player.UserId) then
+		unlockAll(data)
+		player:SetAttribute("Tester", true)
 	end
 	sessions[player] = data
 	publish(player, data)
@@ -93,7 +136,7 @@ function PlayerData.update(player, change)
 	end
 	local result, reason
 	local ok, err = pcall(store.UpdateAsync, store, keyFor(player.UserId), function(saved)
-		saved = normalize(saved)
+		saved = prepare(player.UserId, saved)
 		result, reason = change(saved)
 		if not result then
 			return nil -- nichts ändern
@@ -108,7 +151,7 @@ function PlayerData.update(player, change)
 		-- neuen Stand übernehmen: einmal frisch laden ist am sichersten
 		local loaded, saved = pcall(store.GetAsync, store, keyFor(player.UserId))
 		if loaded then
-			sessions[player] = normalize(saved)
+			sessions[player] = prepare(player.UserId, saved)
 		end
 		publish(player, sessions[player])
 	end

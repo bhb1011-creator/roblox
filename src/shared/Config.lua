@@ -221,11 +221,12 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-12-03a"
+Config.BUILD = "K2-2026-12-03b"
 
--- Kapitel 1: true = die Autofahrt passiert im Sportwagen (SportsCar.lua) statt im normalen Auto.
--- Zum Ausprobieren eingeschaltet; false = wieder das normale Auto.
-Config.SPORTS_CAR_DRIVE = true
+-- Tester: diese Roblox-Konten besitzen im Shop alles (alle Pässe, Skins, Kleidung, Packs, den
+-- Sportwagen, viele Snacks und Münzen) – im echten Spiel und in Studio. Sonst niemand.
+-- 3087936531 = ice_9648 (Ben). Zum Entfernen die Nummer löschen.
+Config.TESTERS = { 3087936531 }
 Config.VOICES = {
 	-- Sarp: etwas tiefer, langsam, ruhig – mit Bass, weniger Höhen und dunklem Hall
 	sarp = {

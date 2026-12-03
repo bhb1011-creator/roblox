@@ -1021,3 +1021,9 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - Schalter `Config.SPORTS_CAR_DRIVE = true` (Main.server in level). false = wieder normales Auto.
 - Getestet in SpielTest: Fahrt läuft, Räder drehen, Tacho geht, keine Fehler, FPS wie beim normalen Auto.
 - Offen: Duo (Puppe auf dem Beifahrersitz) nicht getestet; Sarp am Fenster nicht genau angeschaut; später nur für Besitzer des Sportwagens statt für alle?
+
+## K2-2026-12-03b – Tester-Zugang, Sportwagen nur für Besitzer
+- `Config.TESTERS = { 3087936531 }` (ice_9648 = Ben). PlayerData ergänzt für Tester bei jedem Laden/Speichern: alles im Shop besessen (29 Sachen inkl. Sportwagen und aller Pässe), 9 von jedem Snack, 9 Revives, mind. 100.000 Münzen. Attribut `Tester` am Spieler. Wird im DataStore mitgespeichert (nur für Tester).
+- `Config.SPORTS_CAR_DRIVE` entfernt. Kapitel 1 (level Main.server, `buildCar`) baut das Auto erst, wenn die Spieler da sind: Sportwagen, wenn jemand in der Gruppe `Owned.SportsCar` hat, sonst das normale Auto.
+- Shop-Eintrag Sportwagen bleibt "coming soon" (andere können ihn nicht kaufen).
+- Getestet in Studio: Tester → Sportwagen + alles besessen; ohne Tester → normales Auto, 0 Sachen. Lobby: Tester-Daten da, Sarp-Skin anziehen klappt.

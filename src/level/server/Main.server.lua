@@ -10,7 +10,7 @@ local Route = require(ReplicatedStorage.Shared.LevelRoute)
 local PlayerFigure = require(ReplicatedStorage.Shared.PlayerFigure)
 local CutsceneCar = require(script.Parent.CutsceneCar)
 local SportsCar = require(ReplicatedStorage.Shared.SportsCar)
-local Config = require(ReplicatedStorage.Shared.Config)
+local HttpService = game:GetService("HttpService")
 local DialogueRunner = require(script.Parent.DialogueRunner)
 local Stranger = require(script.Parent.Stranger)
 local World = require(script.Parent.World)
@@ -61,11 +61,6 @@ end
 cutscene.Parent = ReplicatedStorage
 
 World.build()
-if Config.SPORTS_CAR_DRIVE then
-	SportsCar.build(cutscene, CFrame.new(), { rig = true })
-else
-	CutsceneCar.build(cutscene)
-end
 Stranger.build(cutscene)
 require(ReplicatedStorage.Shared.Parts).optimize(workspace) -- Leistung (siehe Parts.optimize)
 
@@ -110,6 +105,27 @@ local function buildPuppet(player)
 	puppet.Parent = puppets
 end
 
+-- Auto für die Fahrt: der Sportwagen, wenn jemand in der Gruppe ihn besitzt (Shop), sonst das
+-- normale Auto. Die Shop-Daten stehen als Attribut "ShopData" am Spieler (ShopPerks lädt sie).
+local function ownsSportsCar(player)
+	local waited = 0
+	while player.Parent and player:GetAttribute("ShopData") == nil and waited < 8 do
+		waited += task.wait(0.25)
+	end
+	local ok, data = pcall(HttpService.JSONDecode, HttpService, player:GetAttribute("ShopData") or "{}")
+	return ok and type(data) == "table" and type(data.Owned) == "table" and data.Owned.SportsCar == true
+end
+
+local function buildCar()
+	for _, player in Players:GetPlayers() do
+		if ownsSportsCar(player) then
+			SportsCar.build(cutscene, CFrame.new(), { rig = true })
+			return
+		end
+	end
+	CutsceneCar.build(cutscene)
+end
+
 local driverTaken = false
 local firstJoin
 local expected = 1
@@ -137,6 +153,7 @@ local function onPlayerAdded(player)
 			while #Players:GetPlayers() < expected and os.clock() - firstJoin < WAIT_FOR_GROUP do
 				task.wait(0.25)
 			end
+			buildCar()
 			local startTime = workspace:GetServerTimeNow() + START_DELAY
 			local duo = #Players:GetPlayers() >= 2
 			cutscene:SetAttribute("Duo", duo)
