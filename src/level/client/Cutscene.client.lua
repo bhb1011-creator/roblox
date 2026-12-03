@@ -136,6 +136,12 @@ local duo = cutscene:GetAttribute("Duo") == true
 local car = cutscene:WaitForChild("Car"):Clone()
 local root = car.PrimaryPart
 root.Anchored = true
+-- Augen und Hüfte: der Sportwagen bringt eigene Werte mit (Attribute), sonst die des normalen Autos
+local carEyes, carHips = {}, {}
+for _, seat in { "Driver", "Passenger" } do
+	carEyes[seat] = car:GetAttribute("Eye" .. seat) or Route.CAR_EYES[seat]
+	carHips[seat] = car:GetAttribute("Hip" .. seat) or Route.CAR_HIPS[seat]
+end
 -- Rechte Blinker (in der Vorlage liegt das Auto im Ursprung, rechts ist +X)
 local rightIndicators = {}
 for _, part in car:GetDescendants() do
@@ -201,11 +207,11 @@ local function seatPuppets()
 					part.Massless = true
 				end
 			end
-			hip.CFrame = root.CFrame * Route.CAR_HIPS[otherSeat]
+			hip.CFrame = root.CFrame * carHips[otherSeat]
 			local weld = Instance.new("Weld")
 			weld.Part0 = root
 			weld.Part1 = hip
-			weld.C0 = Route.CAR_HIPS[otherSeat]
+			weld.C0 = carHips[otherSeat]
 			weld.Parent = hip
 			puppet.Parent = car
 			local sit = loadTrack(humanoid, SIT_ANIMATION, true)
@@ -806,7 +812,7 @@ renderConnection = RunService.RenderStepped:Connect(function(deltaTime)
 			math.noise(t * 1.1, 2.5) * 0.03 + (math.random() - 0.5) * shake,
 			0
 		)
-		camera.CFrame = root.CFrame * Route.CAR_EYES[seatName] * CFrame.new(headShake) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+		camera.CFrame = root.CFrame * carEyes[seatName] * CFrame.new(headShake) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 	end
 	if Choices.isChoosing() then
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default

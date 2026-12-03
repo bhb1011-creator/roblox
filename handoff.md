@@ -1013,3 +1013,11 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - NOCH NICHT GETESTET / OFFEN: Lobby (Kleidung anziehen, Abzeichen) – LobbyTest war gerade am Öffnen;
   Revive-Kauf mit Robux, Partner-Revive im Duo, Münzen am Spielende, Aussehen der Kleidung (nur Daten geprüft),
   Handy-Layout. Sportwagen/VIP Car bauen. Nicht hochgeladen.
+
+
+## K2-2026-12-03a – Sportwagen als Fahrauto in Kapitel 1 (Test)
+- `src/shared/SportsCar.lua` neu und detaillierter: Platz für Roblox-Figuren (Dach 5.3), Innenraum mit Schalensitzen, Lenkrad mit Wippen, Tacho/Drehzahl, Radio-Bildschirm, Konsole, Pedale, Türverkleidung, Motor durch die Heckscheibe. 441 Teile (normales Auto 572).
+- `options.rig = true` baut das Fahrauto (Root, WheelWeld/SteeringWeld, Indicator, BlinkerArrow, RadioText, Nadeln). Augen/Hüfte als Attribute `EyeDriver`/`HipDriver` usw.; Cutscene.client liest sie (sonst LevelRoute-Werte).
+- Schalter `Config.SPORTS_CAR_DRIVE = true` (Main.server in level). false = wieder normales Auto.
+- Getestet in SpielTest: Fahrt läuft, Räder drehen, Tacho geht, keine Fehler, FPS wie beim normalen Auto.
+- Offen: Duo (Puppe auf dem Beifahrersitz) nicht getestet; Sarp am Fenster nicht genau angeschaut; später nur für Besitzer des Sportwagens statt für alle?

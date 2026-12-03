@@ -9,6 +9,8 @@ local RunService = game:GetService("RunService")
 local Route = require(ReplicatedStorage.Shared.LevelRoute)
 local PlayerFigure = require(ReplicatedStorage.Shared.PlayerFigure)
 local CutsceneCar = require(script.Parent.CutsceneCar)
+local SportsCar = require(ReplicatedStorage.Shared.SportsCar)
+local Config = require(ReplicatedStorage.Shared.Config)
 local DialogueRunner = require(script.Parent.DialogueRunner)
 local Stranger = require(script.Parent.Stranger)
 local World = require(script.Parent.World)
@@ -59,7 +61,11 @@ end
 cutscene.Parent = ReplicatedStorage
 
 World.build()
-CutsceneCar.build(cutscene)
+if Config.SPORTS_CAR_DRIVE then
+	SportsCar.build(cutscene, CFrame.new(), { rig = true })
+else
+	CutsceneCar.build(cutscene)
+end
 Stranger.build(cutscene)
 require(ReplicatedStorage.Shared.Parts).optimize(workspace) -- Leistung (siehe Parts.optimize)
 
