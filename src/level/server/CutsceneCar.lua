@@ -195,9 +195,19 @@ function CutsceneCar.build(parent)
 	part("Carpet", Vector3.new(WIDTH - 0.9, 0.05, 8.2), CFrame.new(0, 1.125, 1.05), CARPET, M.Carpet)
 	for _, side in { -1, 1 } do
 		local x = side * 1.4
-		part("MatEdge", Vector3.new(1.95, 0.04, 2.3), CFrame.new(x, 1.165, -1.6), Color3.fromRGB(58, 56, 52), M.Fabric)
-		part("FloorMat", Vector3.new(1.85, 0.05, 2.2), CFrame.new(x, 1.18, -1.6), BLACK, M.Rubber)
+		part("MatEdge", Vector3.new(1.95, 0.04, 1.75), CFrame.new(x, 1.165, -0.45), Color3.fromRGB(58, 56, 52), M.Fabric)
+		part("FloorMat", Vector3.new(1.85, 0.05, 1.65), CFrame.new(x, 1.18, -0.45), BLACK, M.Rubber)
 		part("RearMat", Vector3.new(1.85, 0.05, 0.75), CFrame.new(x, 1.17, 3.1), BLACK, M.Rubber)
+	end
+
+	-- Fußraum: vorne steigt der Boden schräg zur Stirnwand an (Fußstütze), darüber das Armaturenbrett.
+	-- So bleibt vor den Knien nur wenig Platz, wie in einem echten Auto.
+	local footW = WIDTH - 0.9
+	part("FootwellFill", Vector3.new(footW, 1.25, 0.8), CFrame.new(0, 1.775, -2.55), CARPET, M.Carpet)
+	wedge("ToeBoard", Vector3.new(footW, 1.25, 0.85), CFrame.new(0, 1.775, -1.725) * CFrame.Angles(0, math.pi, 0), CARPET, M.Carpet)
+	for _, side in { -1, 1 } do
+		-- Radkasten ragt seitlich in den Fußraum
+		part("KickPanel", Vector3.new(0.35, 1.0, 1.1), CFrame.new(side * (WIDTH / 2 - 0.62), 1.65, -1.95), DASH)
 	end
 
 	------------------------------------------------------------------ Armaturenbrett
@@ -489,16 +499,16 @@ function CutsceneCar.build(parent)
 	------------------------------------------------------------------ Pedale
 	for i, x in { -1.95, -1.45, -0.95 } do
 		local gas = i == 3
-		local pad = CFrame.new(x, gas and 1.6 or 1.65, ROOF_FRONT - 1.9) * CFrame.Angles(math.rad(-20), 0, 0)
+		local pad = CFrame.new(x, gas and 1.72 or 1.8, -1.36) * CFrame.Angles(math.rad(-20), 0, 0)
 		part("PedalPad", gas and Vector3.new(0.26, 0.6, 0.06) or Vector3.new(0.36, 0.34, 0.06), pad, Color3.fromRGB(28, 28, 28), M.Rubber)
 		for g = -1, 1 do
 			part("PedalGrip", Vector3.new(gas and 0.2 or 0.3, 0.03, 0.02), pad * CFrame.new(0, g * 0.09, 0.04), ALU, M.Metal)
 		end
 		if not gas then
-			beam("PedalArm", (pad * CFrame.new(0, 0.15, -0.03)).Position, Vector3.new(x, 3.0, -2.95), 0.07, Color3.fromRGB(45, 45, 48), M.Metal)
+			beam("PedalArm", (pad * CFrame.new(0, 0.15, -0.03)).Position, Vector3.new(x, 2.45, -1.95), 0.07, Color3.fromRGB(45, 45, 48), M.Metal)
 		end
 	end
-	part("DeadPedal", Vector3.new(0.34, 0.7, 0.06), CFrame.new(-2.5, 1.5, ROOF_FRONT - 1.75) * CFrame.Angles(math.rad(-35), 0, 0), Color3.fromRGB(28, 28, 28), M.Rubber)
+	part("DeadPedal", Vector3.new(0.34, 0.7, 0.06), CFrame.new(-2.45, 1.62, -1.38) * CFrame.Angles(math.rad(-35), 0, 0), Color3.fromRGB(28, 28, 28), M.Rubber)
 
 	------------------------------------------------------------------ Lenksäule mit Hebeln und Schlüssel
 	local steeringBase = CFrame.new(-1.35, 3.92, ROOF_FRONT - 0.15) * CFrame.Angles(math.rad(-25), 0, 0)

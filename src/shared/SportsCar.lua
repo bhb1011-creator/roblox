@@ -360,7 +360,15 @@ function SportsCar.build(parent, cframe, options)
 	box("CabinFloor", 0, CORE * 2, 1.0, 1.2, SHIELD_Z, ROOF_BACK + 0.15, CARBON)
 	box("Carpet", 0, CORE * 2 - 0.1, 1.2, 1.24, -3.4, ROOF_BACK, Color3.fromRGB(30, 30, 32), M.Carpet)
 	for _, side in { -1, 1 } do
-		box("FloorMat", side * SEAT_X, 1.3, 1.24, 1.28, -3.3, -1.3, BLACK, M.Rubber)
+		box("FloorMat", side * SEAT_X, 1.3, 1.24, 1.28, -1.7, -0.05, BLACK, M.Rubber)
+	end
+	-- Fußraum eng wie im echten Sportwagen: vorne steigt der Boden steil zur Stirnwand an,
+	-- die Radkästen ragen seitlich hinein, die Pedale stehen direkt vor den Füßen.
+	box("FootwellFill", 0, CORE * 2 - 0.1, 1.24, 2.2, -3.4, -2.4, Color3.fromRGB(30, 30, 32), M.Carpet)
+	ramp("ToeBoard", 0, CORE * 2 - 0.1, 1.24, 2.2, -2.4, -1.75, Color3.fromRGB(30, 30, 32), M.Carpet, nil, true)
+	for _, side in { -1, 1 } do
+		box("WheelTub", side * (CORE - 0.3), 0.6, 1.24, 2.3, -3.4, -2.0, CARBON)
+		ramp("WheelTubSlope", side * (CORE - 0.3), 0.6, 1.24, 2.3, -2.0, -1.6, CARBON, nil, nil, true)
 	end
 	box("Bulkhead", 0, CORE * 2, 1.2, 3.6, ROOF_BACK, ROOF_BACK + 0.15, LEATHER, M.Leather)
 	box("BulkheadTop", 0, CORE * 2, 3.6, 3.68, ROOF_BACK - 0.05, ROOF_BACK + 0.2, CARBON)
@@ -404,7 +412,7 @@ function SportsCar.build(parent, cframe, options)
 	plaqueGui.PixelsPerStud = 200
 	Parts.text(plaqueGui, { Text = "V8  ·  SPORT", Font = Enum.Font.GothamBold, TextColor3 = ACCENT, Size = UDim2.fromScale(0.9, 0.7), Position = UDim2.fromScale(0.05, 0.15) })
 	for _, side in { -1, 1 } do
-		local footLight = box("FootwellLight", side * SEAT_X, 0.3, 2.15, 2.19, -2.6, -2.5, Color3.fromRGB(255, 190, 110), M.Neon, { Transparency = 0.4 })
+		local footLight = box("FootwellLight", side * SEAT_X, 0.3, 2.16, 2.2, -2.15, -2.05, Color3.fromRGB(255, 190, 110), M.Neon, { Transparency = 0.4 })
 		Parts.light("PointLight", footLight, { Range = 3.5, Brightness = 0.25, Color = Color3.fromRGB(255, 180, 100) })
 	end
 
@@ -563,14 +571,14 @@ function SportsCar.build(parent, cframe, options)
 
 	------------------------------------------------------------------ Pedale (Fahrerseite)
 	for _, info in { { "Gas", -0.95, V(0.24, 0.5, 0.06) }, { "Brake", -1.45, V(0.42, 0.32, 0.06) } } do
-		local pad = CF(info[2], 1.75, -3.0) * CFrame.Angles(math.rad(-30), 0, 0)
+		local pad = CF(info[2], 1.68, -1.68) * CFrame.Angles(math.rad(-30), 0, 0)
 		part("Pedal" .. info[1], info[3], pad, ALU, M.Metal)
 		for g = -1, 1 do
 			part("PedalGrip", V(info[3].X - 0.06, 0.03, 0.02), pad * CF(0, g * 0.09, 0.04), BLACK, M.Rubber)
 		end
-		beam("PedalArm", (pad * CF(0, 0.15, -0.03)).Position, V(info[2], 2.2, -3.3), 0.06, CARBON)
+		beam("PedalArm", (pad * CF(0, 0.15, -0.03)).Position, V(info[2], 2.2, -2.05), 0.06, CARBON)
 	end
-	part("FootRest", V(0.35, 0.6, 0.06), CF(-2.15, 1.55, -2.9) * CFrame.Angles(math.rad(-40), 0, 0), ALU, M.Metal)
+	part("FootRest", V(0.35, 0.6, 0.06), CF(-1.85, 1.62, -1.68) * CFrame.Angles(math.rad(-40), 0, 0), ALU, M.Metal)
 
 	------------------------------------------------------------------ Lenkrad (dreht sich)
 	local steeringBase = CF(-SEAT_X, 3.62, -1.15) * CFrame.Angles(math.rad(-20), 0, 0)

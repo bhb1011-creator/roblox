@@ -1034,3 +1034,8 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - Erst rechts wählen, dann links Start. Gilt nur für die Sitzung (PlayerData.setSessionEquipped), nichts gespeichert.
 - Dateien: shared/TestShop.lua (neu), spiel/server/TestStart, spiel/client/TestMenu, Kapitel1 Main (Attribut TestCar), PlayerData.
 - Getestet: Kapitel 2 mit Gold-Anzug + Cap/Brille/Rucksack/Lederjacke an der Figur, MaxHearts aus = 2; Kapitel 1 normales Auto trotz Besitz. Sportwagen über Menü nicht extra getestet (gleicher Aufruf wie vorher).
+
+## K2-2026-12-03d – Fußraum enger (beide Autos)
+- Normales Auto (CutsceneCar): schräge Fußstütze (ToeBoard) + FootwellFill bis z -1.3, Radkasten-Blenden (KickPanel), Pedale bei z -1.36, Fußmatten kürzer.
+- Sportwagen: ToeBoard bis z -1.75, Radkästen ragen in den Fußraum (WheelTub), Pedale/Fußstütze bei z -1.68, Fußraumlicht unterm Armaturenbrett.
+- Geprüft: Seitenschnitt und Fahrersicht in Edit, Kapitel-1-Fahrt mit Sportwagen ohne Fehler. LobbyTest: SportsCar/Config/PlayerData/TestShop aktualisiert, Showroom nicht angesehen.
