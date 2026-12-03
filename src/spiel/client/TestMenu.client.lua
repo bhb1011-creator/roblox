@@ -130,31 +130,45 @@ dayButton.Activated:Connect(function()
 	setDay(not dayOn)
 end)
 
--- (scrollt, wenn das Fenster klein ist)
-local panel = create("ScrollingFrame", {
+-- Fenster mit zwei Spalten: links Startpunkt, rechts Shop-Sachen (beide scrollen, wenn es eng wird)
+local window = create("Frame", {
 	Name = "Panel",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromScale(0.92, 0.88),
-	CanvasSize = UDim2.new(),
-	AutomaticCanvasSize = Enum.AutomaticSize.Y,
-	ScrollBarThickness = 6,
+	Size = UDim2.fromScale(0.94, 0.88),
 	BorderSizePixel = 0,
 	BackgroundColor3 = Color3.fromRGB(16, 16, 20),
 	BackgroundTransparency = 0.05,
 	Visible = false,
 	Parent = gui,
 })
-create("UICorner", { CornerRadius = UDim.new(0, 10), Parent = panel })
-create("UIStroke", { Color = Color3.fromRGB(120, 30, 30), Thickness = 2, Parent = panel })
-create("UIPadding", {
-	PaddingTop = UDim.new(0, 14),
-	PaddingBottom = UDim.new(0, 14),
-	PaddingLeft = UDim.new(0, 14),
-	PaddingRight = UDim.new(0, 14),
-	Parent = panel,
-})
-create("UISizeConstraint", { MaxSize = Vector2.new(460, 640), Parent = panel })
+create("UICorner", { CornerRadius = UDim.new(0, 10), Parent = window })
+create("UIStroke", { Color = Color3.fromRGB(120, 30, 30), Thickness = 2, Parent = window })
+create("UISizeConstraint", { MaxSize = Vector2.new(940, 660), Parent = window })
+
+local function column(name, x)
+	local frame = create("ScrollingFrame", {
+		Name = name,
+		Position = UDim2.new(x, 0, 0, 0),
+		Size = UDim2.fromScale(0.5, 1),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 6,
+		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
+		Parent = window,
+	})
+	create("UIPadding", {
+		PaddingTop = UDim.new(0, 14),
+		PaddingBottom = UDim.new(0, 14),
+		PaddingLeft = UDim.new(0, 14),
+		PaddingRight = UDim.new(0, 14),
+		Parent = frame,
+	})
+	return frame
+end
+local panel = column("Starts", 0)
+local shopColumn = column("Shop", 0.5)
 create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = panel })
 
 local title = create("TextLabel", {
@@ -165,7 +179,7 @@ local title = create("TextLabel", {
 	TextSize = 20,
 	TextColor3 = Color3.fromRGB(240, 220, 220),
 	TextXAlignment = Enum.TextXAlignment.Left,
-	Text = "TESTMENÜ – Wo willst du starten?",
+	Text = "WO STARTEN?",
 	Parent = panel,
 })
 local note = create("TextLabel", {
@@ -236,7 +250,7 @@ end
 local function refresh()
 	local chosen = ReplicatedStorage:GetAttribute("StartChoice")
 	if chosen == nil then
-		title.Text = "TESTMENÜ – Wo willst du starten?"
+		title.Text = "WO STARTEN?"
 		note.Text = "Anklicken oder Zahl drücken (1–" .. math.min(#TestStarts, 9) .. "). Ohne Wahl geht es nach 40 Sekunden normal mit Kapitel 1 los."
 	else
 		title.Text = "TESTMENÜ"
@@ -248,9 +262,168 @@ local function refresh()
 	end
 end
 
+------------------------------------------------------------------ Shop-Sachen (rechte Spalte)
+-- Vor dem Start anklicken: jeder Klick schaltet weiter. Das Spiel zeigt es dann (Figur, Sarp,
+-- Familie in Gold, Auto, Pässe). Nur für diese Testsitzung, nichts wird gespeichert.
+local HttpService = game:GetService("HttpService")
+local TestShop = require(ReplicatedStorage.Shared:WaitForChild("TestShop"))
+local shopPick = ReplicatedStorage:WaitForChild("TestMenuShop", 10)
+create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = shopColumn })
+create("TextLabel", {
+	LayoutOrder = 0,
+	Size = UDim2.new(1, 0, 0, 26),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	TextSize = 20,
+	TextColor3 = Color3.fromRGB(240, 220, 220),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = "SHOP-SACHEN",
+	Parent = shopColumn,
+})
+local shopNote = create("TextLabel", {
+	LayoutOrder = 1,
+	Size = UDim2.new(1, 0, 0, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Gotham,
+	TextSize = 14,
+	TextWrapped = true,
+	TextColor3 = Color3.fromRGB(180, 180, 186),
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = "",
+	Parent = shopColumn,
+})
+
+local choice = {}
+local touched = false -- schon selbst etwas angeklickt
+local shopButtons = {}
+local function optionTitle(row)
+	for _, option in row.options do
+		if option.id == choice[row.key] then
+			return option.title
+		end
+	end
+	return row.options[1].title
+end
+local function showChoice()
+	for key, parts in shopButtons do
+		local row = parts.row
+		parts.value.Text = optionTitle(row)
+		local on = choice[key] ~= nil and choice[key] ~= "" and choice[key] ~= "off" and choice[key] ~= "normal"
+		parts.value.TextColor3 = on and Color3.fromRGB(240, 200, 120) or Color3.fromRGB(170, 170, 178)
+	end
+end
+
+-- Startwerte: was der Spieler trägt und besitzt
+local function loadChoice()
+	local ok, data = pcall(HttpService.JSONDecode, HttpService, player:GetAttribute("ShopData") or "{}")
+	data = ok and type(data) == "table" and data or {}
+	local equipped = type(data.Equipped) == "table" and data.Equipped or {}
+	local owned = type(data.Owned) == "table" and data.Owned or {}
+	for _, row in TestShop.ROWS do
+		if row.kind == "car" then
+			choice[row.key] = owned.SportsCar and "sports" or "normal"
+		elseif row.kind == "pass" then
+			choice[row.key] = owned[row.key] and "on" or "off"
+		else
+			choice[row.key] = equipped[row.key] or ""
+		end
+	end
+	showChoice()
+end
+
+for index, row in TestShop.ROWS do
+	local button = create("TextButton", {
+		LayoutOrder = 10 + index,
+		Size = UDim2.new(1, 0, 0, 48),
+		BackgroundColor3 = Color3.fromRGB(36, 36, 44),
+		AutoButtonColor = true,
+		Text = "",
+		Parent = shopColumn,
+	})
+	create("UICorner", { CornerRadius = UDim.new(0, 6), Parent = button })
+	create("TextLabel", {
+		Size = UDim2.new(0.42, -10, 1, 0),
+		Position = UDim2.fromOffset(10, 0),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.Gotham,
+		TextSize = 14,
+		TextColor3 = Color3.fromRGB(190, 190, 198),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = row.title,
+		Parent = button,
+	})
+	local value = create("TextLabel", {
+		Size = UDim2.new(0.58, -34, 1, 0),
+		Position = UDim2.new(0.42, 0, 0, 0),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		TextSize = 15,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Text = "",
+		Parent = button,
+	})
+	create("TextLabel", {
+		Size = UDim2.fromOffset(24, 48),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -6, 0, 0),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		TextSize = 18,
+		TextColor3 = Color3.fromRGB(150, 150, 158),
+		Text = "›",
+		Parent = button,
+	})
+	shopButtons[row.key] = { row = row, value = value, button = button }
+	button.Activated:Connect(function()
+		if ReplicatedStorage:GetAttribute("StartChoice") ~= nil or not shopPick then
+			return
+		end
+		local current = 1
+		for i, option in row.options do
+			if option.id == choice[row.key] then
+				current = i
+			end
+		end
+		choice[row.key] = row.options[current % #row.options + 1].id
+		touched = true
+		showChoice()
+		shopPick:FireServer(choice)
+	end)
+end
+
+local function refreshShop()
+	local started = ReplicatedStorage:GetAttribute("StartChoice") ~= nil
+	if not shopPick then
+		shopNote.Text = "Nicht verfügbar."
+	elseif started then
+		shopNote.Text = "Gilt jetzt im Spiel. Ändern: in Studio Stop, dann Play."
+	else
+		shopNote.Text = "Erst hier aussuchen (Klick = nächste Möglichkeit), dann links den Start wählen. Gilt nur für diesen Test."
+	end
+	for _, parts in shopButtons do
+		parts.button.AutoButtonColor = not started
+		parts.button.BackgroundColor3 = started and Color3.fromRGB(26, 26, 32) or Color3.fromRGB(36, 36, 44)
+	end
+end
+ReplicatedStorage:GetAttributeChangedSignal("StartChoice"):Connect(refreshShop)
+refreshShop()
+loadChoice()
+-- die Shop-Daten kommen erst nach ein paar Sekunden vom Server
+task.spawn(function()
+	local waited = 0
+	while player:GetAttribute("ShopData") == nil and waited < 15 do
+		waited += task.wait(0.25)
+	end
+	if not touched then
+		loadChoice()
+	end
+end)
+
 local savedMouse
 local function setOpen(open)
-	panel.Visible = open
+	window.Visible = open
 	if open then
 		savedMouse = UserInputService.MouseBehavior
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
@@ -263,7 +436,7 @@ end
 -- Solange noch nicht gewählt ist, die Maus freihalten (die Kapitel sperren sie sonst)
 task.spawn(function()
 	while ReplicatedStorage:GetAttribute("StartChoice") == nil do
-		if panel.Visible then
+		if window.Visible then
 			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 			UserInputService.MouseIconEnabled = true
 		end
@@ -278,7 +451,7 @@ ReplicatedStorage:GetAttributeChangedSignal("StartChoice"):Connect(function()
 	end)
 end)
 openButton.Activated:Connect(function()
-	setOpen(not panel.Visible)
+	setOpen(not window.Visible)
 end)
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
@@ -289,8 +462,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 	if input.KeyCode == Enum.KeyCode.O then
-		setOpen(not panel.Visible)
-	elseif panel.Visible and ReplicatedStorage:GetAttribute("StartChoice") == nil then
+		setOpen(not window.Visible)
+	elseif window.Visible and ReplicatedStorage:GetAttribute("StartChoice") == nil then
 		local number = input.KeyCode.Value - Enum.KeyCode.One.Value + 1
 		local entry = TestStarts[number]
 		if entry and number >= 1 then

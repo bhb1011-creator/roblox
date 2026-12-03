@@ -1027,3 +1027,10 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - `Config.SPORTS_CAR_DRIVE` entfernt. Kapitel 1 (level Main.server, `buildCar`) baut das Auto erst, wenn die Spieler da sind: Sportwagen, wenn jemand in der Gruppe `Owned.SportsCar` hat, sonst das normale Auto.
 - Shop-Eintrag Sportwagen bleibt "coming soon" (andere können ihn nicht kaufen).
 - Getestet in Studio: Tester → Sportwagen + alles besessen; ohne Tester → normales Auto, 0 Sachen. Lobby: Tester-Daten da, Sarp-Skin anziehen klappt.
+
+## K2-2026-12-03c – Testmenü: Shop-Sachen auswählen
+- Testmenü (nur Studio, SpielTest) hat jetzt 2 Spalten: links Start, rechts „Shop-Sachen“.
+- Rechts: Auto (Sportwagen/normal), Skin Spieler, Skin Sarp, Kleidung je Platz, Pässe an/aus. Klick = nächste Möglichkeit.
+- Erst rechts wählen, dann links Start. Gilt nur für die Sitzung (PlayerData.setSessionEquipped), nichts gespeichert.
+- Dateien: shared/TestShop.lua (neu), spiel/server/TestStart, spiel/client/TestMenu, Kapitel1 Main (Attribut TestCar), PlayerData.
+- Getestet: Kapitel 2 mit Gold-Anzug + Cap/Brille/Rucksack/Lederjacke an der Figur, MaxHearts aus = 2; Kapitel 1 normales Auto trotz Besitz. Sportwagen über Menü nicht extra getestet (gleicher Aufruf wie vorher).

@@ -121,6 +121,20 @@ function PlayerData.get(player)
 	return sessions[player]
 end
 
+-- Nur Testmenü in Studio: trägt `equipped` (und besitzt es) nur für diese Sitzung, nichts wird gespeichert.
+function PlayerData.setSessionEquipped(player, equipped)
+	local data = sessions[player]
+	if not data then
+		return false
+	end
+	data.Equipped = equipped
+	for _, id in equipped do
+		data.Owned[id] = true
+	end
+	publish(player, data)
+	return true
+end
+
 -- Ändert die Daten sicher (UpdateAsync): `change(data)` gibt true zurück, wenn gespeichert werden
 -- soll, sonst false + Grund. Ergebnis: true oder false, Grund.
 function PlayerData.update(player, change)

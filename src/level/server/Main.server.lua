@@ -117,6 +117,15 @@ local function ownsSportsCar(player)
 end
 
 local function buildCar()
+	-- Testmenü in Studio (Spalte "Shop-Sachen"): Auto fest gewählt
+	local testCar = ReplicatedStorage:GetAttribute("TestCar")
+	if testCar == "sports" then
+		SportsCar.build(cutscene, CFrame.new(), { rig = true })
+		return
+	elseif testCar == "normal" then
+		CutsceneCar.build(cutscene)
+		return
+	end
 	for _, player in Players:GetPlayers() do
 		if ownsSportsCar(player) then
 			SportsCar.build(cutscene, CFrame.new(), { rig = true })
