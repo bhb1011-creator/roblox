@@ -31,7 +31,6 @@ local BLACK = Color3.fromRGB(10, 10, 11)
 local TIRE = Color3.fromRGB(22, 22, 22)
 local CHROME = Color3.fromRGB(190, 192, 198)
 local ALU = Color3.fromRGB(150, 152, 158)
-local GLASS = Color3.fromRGB(30, 36, 44)
 local LEATHER = Color3.fromRGB(28, 26, 26)
 local ALCANTARA = Color3.fromRGB(40, 38, 38)
 local DASH = Color3.fromRGB(20, 20, 22)
@@ -168,7 +167,6 @@ function SportsCar.build(parent, cframe, options)
 	end
 
 	local paint = { Reflectance = 0.18 }
-	local glass = { Transparency = 0.4, Reflectance = 0.22 }
 
 	------------------------------------------------------------------ Rumpf (Mitte)
 	part("Underbody", V(CORE * 2 - 0.1, 0.3, L - 1.0), CF(0, SILL + 0.15, 0), CARBON)
@@ -224,16 +222,16 @@ function SportsCar.build(parent, cframe, options)
 		-- Außenspiegel auf einem Arm, mit Blinker
 		beam("MirrorArm", V(side * GLASS_X, 3.05, -3.25), V(side * (HALF + 0.3), 3.3, -3.1), 0.1, CARBON)
 		part("Mirror", V(0.6, 0.36, 0.65), CF(side * (HALF + 0.42), 3.38, -3.05), PAINT, nil, paint)
-		part("MirrorGlass", V(0.5, 0.27, 0.03), CF(side * (HALF + 0.42), 3.38, -2.715), Color3.fromRGB(90, 100, 110), M.Glass, { Reflectance = 0.6 })
+		part("MirrorGlass", V(0.5, 0.27, 0.03), CF(side * (HALF + 0.42), 3.38, -2.715), Color3.fromRGB(70, 78, 86))
 		part("Indicator", V(0.06, 0.08, 0.4), CF(side * (HALF + 0.73), 3.38, -3.1), AMBER, M.Neon)
 	end
 
 	------------------------------------------------------------------ Glashaus
-	plate("Windshield", GLASS_X * 2 + 0.1, V(0, BELT, SHIELD_Z), V(0, ROOF, ROOF_FRONT), 0.08, GLASS, M.Glass, glass)
+	-- Keine Scheiben (Front, Seite, Heck): das Glas hat in Roblox seltsam gespiegelt.
+	-- Säulen, Dichtungen und Lamellen zeigen trotzdem, wo die Fenster sind.
 	part("Roof", V(GLASS_X * 2 + 0.1, 0.15, ROOF_BACK - ROOF_FRONT), CF(0, ROOF + 0.07, (ROOF_FRONT + ROOF_BACK) / 2), PAINT, nil, paint)
-	-- flache Scheibe über dem Motor
+	-- Lamellen über dem Motor (ohne Scheibe)
 	local rearFrom, rearTo = V(0, ROOF, ROOF_BACK), V(0, TAIL_TOP, TAIL_Z)
-	plate("RearGlass", CORE * 2 + 0.6, rearFrom, rearTo, 0.08, GLASS, M.Glass, glass)
 	for i = 1, 4 do
 		local at = rearFrom:Lerp(rearTo, i / 5)
 		part("RearGlassSlat", V(CORE * 2 + 0.5, 0.04, 0.14), CFrame.lookAt(at, at + (rearTo - rearFrom)) * CF(0, 0.06, 0), BLACK)
@@ -241,8 +239,6 @@ function SportsCar.build(parent, cframe, options)
 	for _, side in { -1, 1 } do
 		local x = side * GLASS_X
 		local midY = (ROOF + BELT) / 2
-		wedge("SideGlassFront", V(0.08, ROOF - BELT, ROOF_FRONT - SHIELD_Z), CF(x, midY, (SHIELD_Z + ROOF_FRONT) / 2), GLASS, M.Glass, glass)
-		part("SideGlass", V(0.08, ROOF - BELT, ROOF_BACK - ROOF_FRONT), CF(x, midY, (ROOF_FRONT + ROOF_BACK) / 2), GLASS, M.Glass, glass)
 		-- Heck-Seitenteil (Finne) in Wagenfarbe
 		ramp("Buttress", side * (GLASS_X - 0.05), 0.2, TAIL_TOP, ROOF, ROOF_BACK, TAIL_Z, PAINT, nil, paint, true)
 		beam("APillar", V(x, BELT, SHIELD_Z), V(x, ROOF, ROOF_FRONT), 0.2, BLACK)
@@ -666,7 +662,7 @@ function SportsCar.build(parent, cframe, options)
 	beam("MirrorStem", V(0, ROOF - 0.1, ROOF_FRONT + 0.15), V(0, 4.88, ROOF_FRONT + 0.2), 0.08, BLACK)
 	local mirrorAt = CF(0, 4.76, ROOF_FRONT + 0.2) * CFrame.Angles(0, math.rad(-8), 0)
 	part("RearViewMirror", V(1.0, 0.3, 0.12), mirrorAt, BLACK)
-	part("RearViewGlass", V(0.94, 0.24, 0.02), mirrorAt * CF(0, 0, 0.065), Color3.fromRGB(44, 50, 56), nil, { Reflectance = 0.4 })
+	part("RearViewGlass", V(0.94, 0.24, 0.02), mirrorAt * CF(0, 0, 0.065), Color3.fromRGB(44, 50, 56))
 
 	------------------------------------------------------------------ Zusammenbauen
 	if rig then

@@ -1039,3 +1039,8 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - Normales Auto (CutsceneCar): schräge Fußstütze (ToeBoard) + FootwellFill bis z -1.3, Radkasten-Blenden (KickPanel), Pedale bei z -1.36, Fußmatten kürzer.
 - Sportwagen: ToeBoard bis z -1.75, Radkästen ragen in den Fußraum (WheelTub), Pedale/Fußstütze bei z -1.68, Fußraumlicht unterm Armaturenbrett.
 - Geprüft: Seitenschnitt und Fahrersicht in Edit, Kapitel-1-Fahrt mit Sportwagen ohne Fehler. LobbyTest: SportsCar/Config/PlayerData/TestShop aktualisiert, Showroom nicht angesehen.
+
+## K2-2026-12-04a – Sportwagen ohne Scheiben
+- Frontscheibe, Seitenscheiben und Heckscheibe entfernt (Glas hat gespiegelt). Säulen, Dichtungen, Lamellen bleiben.
+- Außenspiegel und Innenspiegel ohne Spiegelung (matt). Normales Auto hatte schon keine Scheiben.
+- Lobby-Auto (lobby/server/Car.lua) hat noch Glas – nicht geändert.
