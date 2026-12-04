@@ -1,6 +1,6 @@
 # Handoff – Horror-Spiel „Guesthouse“ (Roblox)
 
-Stand: 12. November 2026, Branch `claude/optimistic-bardeen-4tmohk`, Version `K2-2026-11-13h`.
+Stand: 4. Dezember 2026, Branch `claude/optimistic-bardeen-4tmohk`, Version `K2-2026-12-04a` (neueste Abschnitte ganz unten: K2-2026-12-…).
 Ganz oben stehen die neuesten Abschnitte (0000 = 10. Nov., 000 = realistische Familie, 00 = 9. Nov., 0 = Kapitel 3 + Audio);
 Abschnitte 2–8 beschreiben Kapitel 2 (Stand 6. Nov.).
 Diese Datei ist für einen **neuen Chat** gedacht: erst den Prompt unten kopieren, der Rest ist Nachschlagewerk.
@@ -1044,3 +1044,13 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - Frontscheibe, Seitenscheiben und Heckscheibe entfernt (Glas hat gespiegelt). Säulen, Dichtungen, Lamellen bleiben.
 - Außenspiegel und Innenspiegel ohne Spiegelung (matt). Normales Auto hatte schon keine Scheiben.
 - Lobby-Auto (lobby/server/Car.lua) hat noch Glas – nicht geändert.
+- Geprüft in SpielTest: Fahrersicht frei, Kapitel-1-Fahrt mit Sportwagen ohne Fehler. Außenansicht nicht angesehen.
+- SpielTest.rbxl ist auf 04a gespeichert. LobbyTest.rbxl ist noch auf 03d-Stand (SportsCar dort noch mit Glas).
+
+## Offen (Stand 4. Dez.)
+- Push von 19d7eac klappte nicht (GitHub nicht erreichbar) – erneut `git push` versuchen.
+- Nicht getestet: Sportwagen im Lobby-Showroom, Duo-Partner im Sportwagen, Sarp-/Familien-Skins in späteren Kapiteln über das Testmenü.
+- Optional: Lobby-Auto (`lobby/server/Car.lua`) auch ohne Glas; LobbyTest auf 04a bringen.
+- Nichts davon ist auf Roblox hochgeladen (echter Stand dort: K2-2026-11-17b). Hochladen nur privat und nur, wenn Ben es sagt.
+- Tipps fürs Testen: SpielTest in Studio öffnen → Play → rechts Shop-Sachen wählen → links Start. Hot-Reload per
+  `python3 -m http.server 8765 --bind 127.0.0.1` in `src` + `HttpService:GetAsync` in Edit, dann `save_place`.
