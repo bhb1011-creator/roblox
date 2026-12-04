@@ -1048,7 +1048,7 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - SpielTest.rbxl ist auf 04a gespeichert. LobbyTest.rbxl ist noch auf 03d-Stand (SportsCar dort noch mit Glas).
 
 ## Offen (Stand 4. Dez.)
-- Push von 19d7eac klappte nicht (GitHub nicht erreichbar) – erneut `git push` versuchen.
+- Alles auf GitHub (Push am 4. Dez. geklappt).
 - Nicht getestet: Sportwagen im Lobby-Showroom, Duo-Partner im Sportwagen, Sarp-/Familien-Skins in späteren Kapiteln über das Testmenü.
 - Optional: Lobby-Auto (`lobby/server/Car.lua`) auch ohne Glas; LobbyTest auf 04a bringen.
 - Nichts davon ist auf Roblox hochgeladen (echter Stand dort: K2-2026-11-17b). Hochladen nur privat und nur, wenn Ben es sagt.
