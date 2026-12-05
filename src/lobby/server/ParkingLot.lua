@@ -142,15 +142,20 @@ local function buildFence(lot, rng)
 	line(Vector3.new(LOT.exitHalfWidth + 1, y, minZ), Vector3.new(x, y, minZ))
 end
 
+local VIP_GOLD = Color3.fromRGB(230, 182, 74)
+
 local function buildBays(lot)
+	local half = Config.BAY_HALF_WIDTH
 	for _, car in Config.CARS do
 		local x, z = car.position.X, car.position.Z
-		for _, lineX in { x - 11, x + 11 } do
+		local lineColor = car.vip and VIP_GOLD or COLORS.line
+		for _, lineX in { x - half, x + half } do
 			Parts.new("Part", {
 				Name = "ParkingLine",
 				Size = Vector3.new(0.35, 0.02, 18),
-				CFrame = CFrame.new(lineX, Y + 0.01, z),
-				Color = COLORS.line,
+				-- VIP-Linien etwas höher, damit sie nicht mit einer weißen Nachbarlinie flackern
+				CFrame = CFrame.new(lineX, Y + (car.vip and 0.014 or 0.01), z),
+				Color = lineColor,
 				CanCollide = false,
 				Parent = lot,
 			})
@@ -158,7 +163,7 @@ local function buildBays(lot)
 
 		Parts.new("Part", {
 			Name = "WheelStop",
-			Size = Vector3.new(5.5, 0.5, 0.8),
+			Size = Vector3.new(4.6, 0.5, 0.8),
 			CFrame = CFrame.new(x, Y + 0.25, z - 9.5),
 			Color = Color3.fromRGB(150, 148, 140),
 			Material = Enum.Material.Concrete,
@@ -167,15 +172,15 @@ local function buildBays(lot)
 
 		local marking = Parts.new("Part", {
 			Name = "BayMarking",
-			Size = Vector3.new(14, 0.02, 3.5),
+			Size = Vector3.new(half * 2 - 1.2, 0.02, 3.5),
 			CFrame = CFrame.new(x, Y + 0.01, z + 12.5) * CFrame.Angles(0, math.pi, 0),
 			Transparency = 1,
 			CanCollide = false,
 			Parent = lot,
 		})
 		Parts.text(Parts.surfaceGui(marking, Enum.NormalId.Top), {
-			Text = Config.MODES[car.mode].title,
-			TextColor3 = COLORS.line,
+			Text = (car.vip and "VIP " or "") .. Config.MODES[car.mode].title,
+			TextColor3 = lineColor,
 			TextTransparency = 0.1,
 		})
 	end

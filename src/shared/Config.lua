@@ -26,11 +26,16 @@ Config.MODES = {
 }
 
 -- Die vier Autos auf dem Parkplatz (Position = Mitte der Parkbucht)
+-- Sechs Parkbuchten, je 10 Studs breit. Die zwei inneren sind VIP-Buchten: dort steht der
+-- Sportwagen, und nur wer ihn besitzt (Shop: Sports Car, Golden Pack, Sarp VIP Pack) kann einsteigen.
+Config.BAY_HALF_WIDTH = 5
 Config.CARS = {
-	{ mode = "Solo", position = Vector3.new(-58, 0.2, -56), color = Color3.fromRGB(110, 28, 30) },
-	{ mode = "Solo", position = Vector3.new(-36, 0.2, -56), color = Color3.fromRGB(40, 60, 90) },
-	{ mode = "Duo", position = Vector3.new(36, 0.2, -56), color = Color3.fromRGB(60, 70, 50) },
-	{ mode = "Duo", position = Vector3.new(58, 0.2, -56), color = Color3.fromRGB(85, 85, 90) },
+	{ mode = "Solo", position = Vector3.new(-63, 0.2, -56), color = Color3.fromRGB(110, 28, 30) },
+	{ mode = "Solo", position = Vector3.new(-53, 0.2, -56), color = Color3.fromRGB(40, 60, 90) },
+	{ mode = "Solo", position = Vector3.new(-43, 0.2, -56), vip = true },
+	{ mode = "Duo", position = Vector3.new(43, 0.2, -56), vip = true },
+	{ mode = "Duo", position = Vector3.new(53, 0.2, -56), color = Color3.fromRGB(60, 70, 50) },
+	{ mode = "Duo", position = Vector3.new(63, 0.2, -56), color = Color3.fromRGB(85, 85, 90) },
 }
 
 -- Robux-Produkte an der Kasse. Die IDs bekommst du, wenn du im Creator Hub unter
@@ -222,7 +227,7 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-12-05c"
+Config.BUILD = "K2-2026-12-05d"
 
 -- Tester: diese Roblox-Konten besitzen im Shop alles (alle Pässe, Skins, Kleidung, Packs, den
 -- Sportwagen, viele Snacks und Münzen) – im echten Spiel und in Studio. Sonst niemand.

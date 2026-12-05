@@ -2,18 +2,24 @@
 -- Farbe der Parkbucht. Vorne ist -Z (Blickrichtung von homeCFrame), der Fahrer sitzt links (-X).
 -- Die Autos fahren nicht weg: beim Start wird der Bildschirm schwarz, dann kommt der Teleport.
 -- Unsichtbare Wände halten Spieler draußen; die Sitze sind unsichtbare Seat-Teile auf den Polstern.
+-- VIP-Bucht: statt des normalen Autos steht dort der Sportwagen (SportsCar, schwarz-gold).
 local Parts = require(game:GetService("ReplicatedStorage").Shared.Parts)
+local SportsCar = require(game:GetService("ReplicatedStorage").Shared.SportsCar)
 local CutsceneCar = require(script.Parent.CutsceneCar)
 
 local Car = {}
 
 local KAPITEL1_PAINT = Color3.fromRGB(38, 52, 72) -- Lackfarbe in CutsceneCar
-local LENGTH, WIDTH = 15, 6.8
-local SILL, GLASS_TOP = 2.9, 5.8
+-- Maße für Kern, Wände und Sitze: normales Auto / Sportwagen
+local SHAPES = {
+	normal = { length = 15, width = 6.8, sill = 2.9, top = 5.8, seatX = 1.4, seatY = 1.75, seatZ = 1.25, seatSize = Vector3.new(1.15, 0.2, 1.7) },
+	vip = { length = 16.5, width = 7.6, sill = 2.3, top = 5.3, seatX = 1.35, seatY = 1.5, seatZ = 1.0, seatSize = Vector3.new(1.15, 0.2, 1.4) },
+}
+local VIP_GOLD = Color3.fromRGB(255, 210, 120)
 -- Lichter außen bleiben an; alles andere (Innenraum) leuchtet nur, wenn jemand sitzt
 local OUTSIDE_LIGHTS = { Headlight = true, Taillight = true }
 
-local function buildStatusSign(body, title)
+local function buildStatusSign(body, title, vip)
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "StatusSign"
 	billboard.Size = UDim2.fromOffset(220, 96)
@@ -30,12 +36,18 @@ local function buildStatusSign(body, title)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = panel
+	if vip then
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = VIP_GOLD
+		stroke.Thickness = 2
+		stroke.Parent = panel
+	end
 
 	return {
 		mode = Parts.text(panel, {
 			Name = "Mode",
 			Text = title,
-			TextColor3 = Color3.fromRGB(255, 210, 120),
+			TextColor3 = vip and VIP_GOLD or Color3.fromRGB(255, 210, 120),
 			Size = UDim2.new(1, -16, 0.4, 0),
 			Position = UDim2.new(0, 8, 0.04, 0),
 		}),
@@ -74,18 +86,25 @@ local function hull(model, name, size, cframe)
 	})
 end
 
-function Car.build(parent, homeCFrame, color, seatCount, name, title, _plate)
-	local model = CutsceneCar.build(nil)
+function Car.build(parent, homeCFrame, color, seatCount, name, title, plate, vip)
+	local shape = vip and SHAPES.vip or SHAPES.normal
+	local LENGTH, WIDTH, SILL, GLASS_TOP = shape.length, shape.width, shape.sill, shape.top
+	local model
+	if vip then
+		-- direkt am Platz bauen: PivotTo würde die Motorhaube (PrimaryPart) auf den Platz setzen
+		model = SportsCar.build(nil, homeCFrame, { plate = plate })
+	else
+		model = CutsceneCar.build(nil)
+		model.PrimaryPart.Anchored = true
+	end
 	model.Name = name
-	local root = model.PrimaryPart
-	root.Anchored = true
 
 	local interiorLights = {}
 	for _, item in model:GetDescendants() do
 		if item:IsA("BasePart") then
 			item.CanCollide = false
 			item.CanTouch = false
-			if sameColor(item.Color, KAPITEL1_PAINT) then
+			if not vip and sameColor(item.Color, KAPITEL1_PAINT) then
 				item.Color = color
 			end
 		elseif item:IsA("Light") then
@@ -96,7 +115,9 @@ function Car.build(parent, homeCFrame, color, seatCount, name, title, _plate)
 			end
 		end
 	end
-	model:PivotTo(homeCFrame)
+	if not vip then
+		model:PivotTo(homeCFrame)
+	end
 
 	-- unsichtbarer Kern (Schild, Einsteigen) und Wände, damit niemand durchs Auto läuft
 	local body = Parts.new("Part", {
@@ -120,23 +141,24 @@ function Car.build(parent, homeCFrame, color, seatCount, name, title, _plate)
 	local seats = {}
 	for index, side in { -1, 1 } do
 		if index <= seatCount then
-			-- Oberkante = Polster des Vordersitzes in CutsceneCar (x ±1.4, Oberseite ca. 1.85)
+			-- Oberkante = Polster des Vordersitzes (CutsceneCar: Oberseite ca. 1.85, Sportwagen: 1.6)
 			local seat = Parts.new("Seat", {
 				Name = "Seat",
-				Size = Vector3.new(1.15, 0.2, 1.7),
-				CFrame = homeCFrame * CFrame.new(side * 1.4, 1.75, 1.25),
+				Size = shape.seatSize,
+				CFrame = homeCFrame * CFrame.new(side * shape.seatX, shape.seatY, shape.seatZ),
 				Transparency = 1,
 				Anchored = true,
 				CanTouch = false,
 				Parent = model,
 			})
 			seat:SetAttribute("LobbyCar", true)
-			table.insert(seats, { seat = seat, exitOffset = CFrame.new(side * 7, 3, 1.2) })
+			-- Aussteigen vorne neben dem Auto (die Buchten sind schmal, seitlich steht das Nachbarauto)
+			table.insert(seats, { seat = seat, exitOffset = CFrame.new(side * 2, 3, -(LENGTH / 2 + 3)) })
 		end
 	end
 
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Get in"
+	prompt.ActionText = vip and "Get in (VIP)" or "Get in"
 	prompt.ObjectText = title
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
@@ -151,7 +173,7 @@ function Car.build(parent, homeCFrame, color, seatCount, name, title, _plate)
 		model = model,
 		seats = seats,
 		prompt = prompt,
-		labels = buildStatusSign(body, title),
+		labels = buildStatusSign(body, title, vip),
 		-- Innenlicht an, solange jemand im Auto sitzt
 		setInteriorLight = function(on)
 			for _, light in interiorLights do

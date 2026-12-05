@@ -19,6 +19,9 @@ local function badgesOf(player)
 	end
 	if owned.SarpVip or owned.Everything then
 		table.insert(list, { "SARP VIP", VIP })
+	elseif owned.SportsCar then
+		-- Sportwagen besitzen = VIP-Buchten auf dem Parkplatz; so sieht man es am Namen
+		table.insert(list, { "VIP", GOLD })
 	end
 	return list
 end

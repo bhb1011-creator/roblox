@@ -1,4 +1,5 @@
 -- Steuert die vier Autos: Einsteigen, Aussteigen, Countdown und Abfahrt.
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
@@ -17,6 +18,12 @@ local TELEPORT_TIMEOUT = 30
 local FADE_TIME = 2 -- so lange blendet LobbyClient auf Schwarz
 
 local notifyRemote
+
+-- VIP-Buchten: nur wer den Sportwagen besitzt (Attribut ShopData von PlayerData)
+local function ownsSportsCar(player)
+	local ok, data = pcall(HttpService.JSONDecode, HttpService, player:GetAttribute("ShopData") or "{}")
+	return ok and type(data) == "table" and type(data.Owned) == "table" and data.Owned.SportsCar == true
+end
 
 local function getRiders(car)
 	local riders = {}
@@ -47,7 +54,7 @@ local function updateLabels(car)
 	elseif car.state == "Countdown" then
 		status = string.format("Starting in %d…", car.timeLeft)
 	elseif count == 0 then
-		status = "Get in to start"
+		status = car.vip and "Sports Car owners only" or "Get in to start"
 	else
 		local missing = car.capacity - count
 		status = missing == 1 and "Waiting for 1 player…" or string.format("Waiting for %d players…", missing)
@@ -144,8 +151,10 @@ end
 local function setupCar(index, carConfig, parent)
 	local mode = Config.MODES[carConfig.mode]
 	local home = CFrame.lookAt(carConfig.position, carConfig.position + Vector3.zAxis)
-	local plate = string.format("WL-%s %d", string.char(64 + index), 100 + index * 37)
-	local built = Car.build(parent, home, carConfig.color, mode.capacity, "Car" .. index, mode.title, plate)
+	local vip = carConfig.vip == true
+	local plate = vip and ("VIP " .. index) or string.format("WL-%s %d", string.char(64 + index), 100 + index * 37)
+	local title = vip and ("VIP " .. mode.title) or mode.title
+	local built = Car.build(parent, home, carConfig.color, mode.capacity, "Car" .. index, title, plate, vip)
 
 	local car = {
 		model = built.model,
@@ -155,6 +164,7 @@ local function setupCar(index, carConfig, parent)
 		setInteriorLight = built.setInteriorLight,
 		home = home,
 		mode = carConfig.mode,
+		vip = vip,
 		capacity = mode.capacity,
 		state = "Idle",
 		token = 0,
@@ -182,6 +192,10 @@ local function setupCar(index, carConfig, parent)
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if not humanoid or humanoid.Health <= 0 or humanoid.SeatPart then
+			return
+		end
+		if car.vip and not ownsSportsCar(player) then
+			notifyRemote:FireClient(player, "VIP parking: only for Sports Car owners. You can get it in the shop.")
 			return
 		end
 		for index, info in car.seats do
