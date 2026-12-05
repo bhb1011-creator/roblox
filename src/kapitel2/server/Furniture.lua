@@ -811,8 +811,10 @@ function Furniture.altar(b, cf)
 end
 
 -- Versteck: Schrank, innen hohl, vorne zwei geschlossene Türen. Wer sich versteckt, sieht den
--- Raum von vor dem Schrank aus (Furniture.HIDE_VIEW, siehe Scene.lua "hidden"). Vorne = -Z.
-Furniture.HIDE_VIEW = CFrame.new(0, 5, -1.6) -- Kamera: knapp vor den Türen, Augenhöhe, Blick in den Raum
+-- Blick aus dem Schrank (Furniture.HIDE_VIEW, siehe Scene.lua "hidden"). Vorne = -Z.
+-- Die Kamera sitzt IM Schrank hinter den Türen; Scene.lua blendet die Türen nur für den Versteckten
+-- aus und legt dunkle Flächen mit einem Spalt in der Mitte ins Bild (Blick durch den Türspalt).
+Furniture.HIDE_VIEW = CFrame.new(0, 5, -0.75)
 function Furniture.hideWardrobe(b, cf)
 	local w, h, d = 3.4, 7.6, 2.4
 	local wood, dark = C.darkWood, C.black

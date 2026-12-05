@@ -158,6 +158,7 @@ function Escape.run(kit)
 			return
 		end
 		hidden[player] = nil
+		player:SetAttribute("Hiding", nil)
 		ctx.setCandleAway(player, false)
 		spot.occupant = nil
 		if spot.promptObject then
@@ -199,7 +200,8 @@ function Escape.run(kit)
 		else
 			player.Character:PivotTo(spot.place + Vector3.new(0, footOffset(player), 0))
 		end
-		event:FireClient(player, { type = "hidden", spot = spot.name, view = spot.view, pitch = spot.pitch })
+		player:SetAttribute("Hiding", true) -- die anderen Spieler sehen einen dann nicht (Scene.lua)
+		event:FireClient(player, { type = "hidden", spot = spot.name, view = spot.view, pitch = spot.pitch, kind = spot.kind })
 	end
 	local allSpots = {}
 	for _, list in { room.hideSpots, room.houseHideSpots or {}, Mansion.hideSpots or {} } do

@@ -1162,8 +1162,8 @@ local function buildFurniture()
 	Furniture.curtain(b, L(66.2, 18.25, E), L(77.8, 18.25, E), CEIL.E - E - 0.25, Color3.fromRGB(96, 30, 32))
 	Mansion.hideSpots = {
 		{ name = "Schrank", kind = "stand", view = origin * wardrobeFrame * Furniture.HIDE_VIEW, place = origin * inside, exit = origin * at(75, 38, E, "N"), prompt = origin * CFrame.new(L(75, 38.9, E + 3.5)), search = Mansion.point(75, 36.8, E) },
-		{ name = "Tisch", kind = "lie", pitch = 14, view = origin * CFrame.lookAt(L(66.2, 28, E + 0.62), L(60, 28, E + 0.62)), place = origin * CFrame.lookAt(L(67, 30, E + 0.55), L(67, 30, E + 5), L(67, 40, E) - L(67, 30, E)), exit = origin * at(63, 30, E, "E"), prompt = origin * CFrame.new(L(65, 30, E + 1.5)), search = Mansion.point(63.4, 28, E) },
-		{ name = "Vorhang", kind = "stand", view = origin * CFrame.lookAt(L(72, 18.95, E + 5), L(72, 30, E + 4.4)), place = origin * CFrame.lookAt(L(72, 15.9, E), L(72, 20, E)), exit = origin * at(72, 20.5, E, "S"), prompt = origin * CFrame.new(L(72, 18.9, E + 3.5)), search = Mansion.point(71, 21.6, E) },
+		{ name = "Tisch", kind = "lie", pitch = 14, view = origin * CFrame.lookAt(L(65.6, 28, E + 0.45), L(60, 28, E + 0.55)), place = origin * CFrame.lookAt(L(67, 30, E + 0.55), L(67, 30, E + 5), L(67, 40, E) - L(67, 30, E)), exit = origin * at(63, 30, E, "E"), prompt = origin * CFrame.new(L(65, 30, E + 1.5)), search = Mansion.point(63.4, 28, E) },
+		{ name = "Vorhang", kind = "stand", view = origin * CFrame.lookAt(L(72, 17.95, E + 5), L(72, 30, E + 4.4)), place = origin * CFrame.lookAt(L(72, 15.9, E), L(72, 20, E)), exit = origin * at(72, 20.5, E, "S"), prompt = origin * CFrame.new(L(72, 18.9, E + 3.5)), search = Mansion.point(71, 21.6, E) },
 	}
 	-- die Stühle, auf die sich die Spieler beim Abendessen setzen
 	Mansion.dinnerSeats = { origin * at(64.5, 30, E, "E"), origin * at(69.5, 30, E, "W") }

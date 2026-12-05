@@ -364,6 +364,7 @@ function Night.run(ctx)
 			return
 		end
 		hidden[player] = nil
+		player:SetAttribute("Hiding", nil)
 		ctx.setCandleAway(player, false)
 		spot.occupant = nil
 		if spot.promptObject then
@@ -405,7 +406,8 @@ function Night.run(ctx)
 		else
 			player.Character:PivotTo(spot.place + Vector3.new(0, footOffset(player), 0))
 		end
-		event:FireClient(player, { type = "hidden", spot = spot.name, view = spot.view, pitch = spot.pitch })
+		player:SetAttribute("Hiding", true) -- die anderen Spieler sehen einen dann nicht (Scene.lua)
+		event:FireClient(player, { type = "hidden", spot = spot.name, view = spot.view, pitch = spot.pitch, kind = spot.kind })
 	end
 	local holder = Instance.new("Folder")
 	holder.Name = "HidePrompts"
@@ -630,8 +632,8 @@ function Night.run(ctx)
 					Wagners.place(sarp, position + Vector3.new(0, bob, 0), position + Vector3.new(0, bob, 0) + (gait.heading or direction))
 					-- Schritt-Geräusch genau dann, wenn ein Fuß aufsetzt
 					if math.floor(before / math.pi - 0.5) ~= math.floor(gait.phase / math.pi - 0.5) then
-						-- sehr laut und weit zu hören: man merkt, wenn er näher kommt
-						sfx("sarpStep", position + Vector3.new(0, 0.5, 0), { volume = 2.6, maxDistance = 170 })
+						-- gut zu hören, wenn er näher kommt – aber nicht so laut, dass es auf Dauer nervt
+						sfx("sarpStep", position + Vector3.new(0, 0.5, 0), { volume = 1.2, maxDistance = 110 })
 					end
 					if a >= 1 then
 						break
@@ -742,10 +744,13 @@ function Night.run(ctx)
 			{ points = { point(48, 66), point(52.5, 63), point(57, 62.5), point(60.5, 58), point(62, 46) } },
 			{ action = "burst" },
 			{ points = { point(62, 40), point(61, 34) } },
-			{ search = "Tisch", points = { spots[2] and spots[2].search or point(63.4, 28) } },
-			{ search = "Vorhang", points = { point(65, 24), spots[3] and spots[3].search or point(71, 19.8) } },
-			{ search = "Schrank", points = { point(70, 26), point(72.5, 33), spots[1] and spots[1].search or point(75, 37.2) } },
-			{ points = { point(68.5, 38.2), point(62, 39.5), point(62, 46), point(61, 52) } },
+			-- Tisch: x 65–69, y 22,5–37,5; Stühle bei x 64,5 / 69,5 und am Kopfende (67, 39,5).
+			-- Der Weg bleibt immer mit Abstand daneben: an der Westseite entlang, um das Südende herum,
+			-- an der Ostseite hoch und zwischen Kopfstuhl und Wand zurück zur Tür.
+			{ search = "Tisch", points = { point(62.6, 31), spots[2] and spots[2].search or point(63.4, 28) } },
+			{ search = "Vorhang", points = { point(62.8, 23.5), point(64.6, 20.4), point(68.4, 20.2), spots[3] and spots[3].search or point(71, 21.6) } },
+			{ search = "Schrank", points = { point(72.2, 24.5), point(72.4, 32), spots[1] and spots[1].search or point(75, 36.8) } },
+			{ points = { point(71.6, 39.2), point(69, 41), point(64.4, 41), point(62, 44), point(61, 52) } },
 		}
 		local stepIndex = 1
 		while stepIndex <= #route and not allCaught() do
@@ -778,16 +783,34 @@ function Night.run(ctx)
 						spot = candidate
 					end
 				end
-				if spot and sarp then
+				-- Er starrt nicht jedes Versteck an: Ist jemand darin, bleibt er stehen und horcht.
+				-- Leere Verstecke streift er meist nur mit einem kurzen Blick im Vorbeigehen
+				-- (manchmal gar nicht), damit er nicht verrät, wo niemand ist.
+				local glance = spot and not spot.occupant and math.random() < 0.4
+				if spot and sarp and (spot.occupant or glance) then
 					local target = spot.place.Position
-					Wagners.place(sarp, Wagners.ground(sarp), Vector3.new(target.X, Wagners.ground(sarp).Y, target.Z))
-					SarpStage2.look(sarp, 0, spot.kind == "lie" and 0.9 or 0.15)
-					sfx("sarpBreath", target + Vector3.new(0, 2, 0), { volume = 1.4, maxDistance = 30 })
+					local ground = Wagners.ground(sarp)
+					local toSpot = Vector3.new(target.X, ground.Y, target.Z) - ground
+					local ahead = sarp.HumanoidRootPart.CFrame.LookVector * Vector3.new(1, 0, 1)
+					ahead = ahead.Magnitude > 0.1 and ahead.Unit or Vector3.new(0, 0, -1)
+					local yaw = 0
+					if toSpot.Magnitude > 0.1 then
+						if spot.occupant then
+							-- halb hinwenden (nicht frontal davor aufbauen)
+							local turn = ahead:Lerp(toSpot.Unit, 0.6)
+							Wagners.place(sarp, ground, ground + turn)
+						end
+						-- den Rest macht der Kopf
+						local direction = sarp.HumanoidRootPart.CFrame:VectorToObjectSpace(toSpot.Unit)
+						yaw = math.clamp(math.atan2(-direction.X, -direction.Z), -0.9, 0.9)
+					end
+					SarpStage2.look(sarp, yaw, spot.kind == "lie" and 0.7 or 0.1)
 					if spot.occupant then
-						event:FireClient(spot.occupant, { type = "nearScare", seconds = 3.5 })
+						sfx("sarpBreath", target + Vector3.new(0, 2, 0), { volume = 0.9, maxDistance = 30 })
+						event:FireClient(spot.occupant, { type = "nearScare", seconds = 2.8 })
 						whisper(Script.SARP_WHISPERS[math.random(2, #Script.SARP_WHISPERS)])
 					end
-					local waitUntil = os.clock() + 3.5
+					local waitUntil = os.clock() + (spot.occupant and 2.8 or 0.9)
 					while os.clock() < waitUntil and not interrupted() do
 						task.wait(0.1)
 					end

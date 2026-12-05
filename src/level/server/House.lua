@@ -397,15 +397,27 @@ function House.build(parent)
 	-- Alter Lattenzaun vorne am Grundstück, mit Lücken
 	local fenceZ = -D / 2 - 16
 	local fenceFrom, fenceTo = -36, GX - GW / 2 - 4
+	-- Durchgang am Weg zur Veranda: dort fehlt der Zaun, zwei Torpfosten stehen links und rechts
+	local GATE_HALF = 2.6
+	local gateFrom, gateTo = doorX - GATE_HALF, doorX + GATE_HALF
 	for x = fenceFrom, fenceTo, 1.3 do
 		local index = math.floor((x - fenceFrom) / 1.3)
-		if index % 9 ~= 4 then
+		local inGate = x > gateFrom - 0.4 and x < gateTo + 0.4
+		if index % 9 ~= 4 and not inGate then
 			local lean = (index % 5 == 0) and math.rad(10) or 0
 			block("Picket", Vector3.new(0.6, 3.6, 0.15), CFrame.new(x, 1.8, fenceZ) * CFrame.Angles(lean, 0, 0), COLORS.trim, Enum.Material.Wood)
 		end
 	end
 	for _, y in { 1, 2.8 } do
-		block("FenceRail", Vector3.new(fenceTo - fenceFrom, 0.3, 0.2), CFrame.new((fenceFrom + fenceTo) / 2, y, fenceZ + 0.15), COLORS.trim, Enum.Material.Wood)
+		for _, piece in { { fenceFrom, gateFrom }, { gateTo, fenceTo } } do
+			if piece[2] - piece[1] > 0.5 then
+				block("FenceRail", Vector3.new(piece[2] - piece[1], 0.3, 0.2), CFrame.new((piece[1] + piece[2]) / 2, y, fenceZ + 0.15), COLORS.trim, Enum.Material.Wood)
+			end
+		end
+	end
+	for _, x in { gateFrom, gateTo } do
+		block("GatePost", Vector3.new(0.5, 4.2, 0.5), CFrame.new(x, 2.1, fenceZ + 0.15), COLORS.trim, Enum.Material.Wood)
+		block("GatePostCap", Vector3.new(0.7, 0.2, 0.7), CFrame.new(x, 4.3, fenceZ + 0.15), COLORS.trim, Enum.Material.Wood)
 	end
 	-- Ein umgekipptes Kinderdreirad im Gras
 	local trike = CFrame.new(13, 0, -D / 2 - 12) * CFrame.Angles(0, math.rad(35), math.rad(80))

@@ -924,11 +924,69 @@ function Kapitel2.run()
 	-- dem Tisch, über dem Bett …). Umschauen geht weiter, aber nur in den Raum hinein. Die eigene
 	-- Figur ist dabei unsichtbar (sonst sieht man in sie hinein). nil = Kamera wieder normal.
 	local hideView, hidePitch, hideTurn
-	local function setHideView(view, pitch)
+	-- Blick durch den Spalt: Im Schrank und hinter dem Vorhang sitzt die Kamera IM Versteck. Die Türen
+	-- bzw. Vorhangbahnen direkt davor werden nur für einen selbst ausgeblendet; dafür liegen links und
+	-- rechts dunkle Flächen im Bild (Holz oder Stoff) und lassen in der Mitte einen Spalt frei.
+	local peek = create("Frame", { Name = "HidePeek", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 1, Parent = gui })
+	local peekSides = {}
+	for _, side in { 0, 1 } do
+		local panel = create("Frame", {
+			Name = side == 0 and "Left" or "Right",
+			AnchorPoint = Vector2.new(side, 0),
+			Position = UDim2.fromScale(side, 0),
+			Size = UDim2.fromScale(0.42, 1),
+			BackgroundColor3 = Color3.fromRGB(20, 14, 11),
+			BorderSizePixel = 0,
+			ZIndex = 1,
+			Parent = peek,
+		})
+		-- weicher Rand zum Spalt hin
+		create("UIGradient", {
+			Rotation = side == 0 and 0 or 180,
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.04), NumberSequenceKeypoint.new(0.82, 0.1), NumberSequenceKeypoint.new(1, 0.75) }),
+			Parent = panel,
+		})
+		table.insert(peekSides, panel)
+	end
+	local hiddenProps = {} -- Teile, die nur für einen selbst ausgeblendet sind (Schranktüren, Vorhang)
+	local PEEK_PARTS = { HideWardrobeDoor = true, HideWardrobeGap = true, HideWardrobePanel = true, HideWardrobePanelEdge = true, HideWardrobeKnob = true, HeavyCurtain = true }
+	local function showProps()
+		for part in hiddenProps do
+			if part.Parent then
+				part.LocalTransparencyModifier = 0
+			end
+		end
+		table.clear(hiddenProps)
+	end
+	local function setPeek(view, kind)
+		showProps()
+		peek.Visible = false
+		if not view or kind ~= "stand" then
+			return
+		end
+		local curtain = false
+		local params = OverlapParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { player.Character }
+		for _, part in workspace:GetPartBoundsInRadius(view.Position, 2.2, params) do
+			if PEEK_PARTS[part.Name] then
+				hiddenProps[part] = true
+				part.LocalTransparencyModifier = 1
+				curtain = curtain or part.Name == "HeavyCurtain"
+			end
+		end
+		for _, panel in peekSides do
+			panel.BackgroundColor3 = curtain and Color3.fromRGB(46, 12, 14) or Color3.fromRGB(20, 14, 11)
+			panel.Size = UDim2.fromScale(curtain and 0.44 or 0.41, 1)
+		end
+		peek.Visible = next(hiddenProps) ~= nil
+	end
+	local function setHideView(view, pitch, kind)
 		local leaving = hideView and not view
 		hideView = view
 		hidePitch = math.rad(pitch or 38)
 		hideTurn = view ~= nil -- beim Hineingehen einmal in den Raum drehen
+		setPeek(view, kind)
 		if leaving and player.Character then
 			for _, part in player.Character:GetDescendants() do
 				if part:IsA("BasePart") and part:FindFirstAncestorOfClass("Tool") == nil then
@@ -1220,7 +1278,7 @@ function Kapitel2.run()
 		elseif kind == "hidden" then
 			ownCandleOff = true
 			hiddenNow = true
-			setHideView(message.view, message.pitch)
+			setHideView(message.view, message.pitch, message.kind)
 			leaveButton.Visible = true
 			hint("Hidden. Stay very quiet … (E or Space: come out)", 5)
 		elseif kind == "unhidden" then
@@ -1237,14 +1295,14 @@ function Kapitel2.run()
 			task.spawn(function()
 				local stop = os.clock() + seconds
 				while os.clock() < stop do
-					local beat = makeSound("heartbeat", SoundService, { Volume = 1.6 })
+					local beat = makeSound("heartbeat", SoundService, { Volume = 0.7 })
 					if beat then
 						beat:Play()
 						task.delay(2, function()
 							beat:Destroy()
 						end)
 					end
-					task.wait(0.45)
+					task.wait(0.55)
 				end
 			end)
 		elseif kind == "jumpscare" then
@@ -1511,6 +1569,22 @@ function Kapitel2.run()
 		updateHeldCandle(deltaTime, now)
 		updateHeldAxe()
 
+		-- Wer sich versteckt, ist für die anderen unsichtbar (sonst sieht man ihn im Versteck stehen)
+		for _, other in Players:GetPlayers() do
+			local character = other ~= player and other.Character
+			if character then
+				local hiding = other:GetAttribute("Hiding") == true
+				if hiding or character:GetAttribute("ShownAsHidden") then
+					for _, part in character:GetDescendants() do
+						if part:IsA("BasePart") or part:IsA("Decal") then
+							part.LocalTransparencyModifier = hiding and 1 or 0
+						end
+					end
+					character:SetAttribute("ShownAsHidden", hiding or nil)
+				end
+			end
+		end
+
 		-- Herzschlag: je näher Sarp ist, desto schneller und lauter
 		local sarpFolder = workspace:FindFirstChild("SarpNight")
 		local sarpHead = sarpFolder and sarpFolder:FindFirstChild("Sarp") and sarpFolder.Sarp:FindFirstChild("Head")
@@ -1519,7 +1593,7 @@ function Kapitel2.run()
 			if distance < 34 and now >= nextBeat then
 				local closeness = 1 - math.clamp((distance - 5) / 29, 0, 1)
 				nextBeat = now + 1.1 - closeness * 0.75
-				local beat = makeSound("heartbeat", SoundService, { Volume = 0.4 + closeness * 1.6 })
+				local beat = makeSound("heartbeat", SoundService, { Volume = 0.2 + closeness * 0.6 }) -- leise: läuft lange mit
 				if beat then
 					beat:Play()
 					task.delay(2, function()

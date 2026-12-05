@@ -29,6 +29,8 @@ local SNEAK_SPEED = 4 -- Schleichen (Taste C): leiser, Sarp hört einen nicht
 -- Leben fürs ganze Spiel: 2, mit dem Pass „3 Hearts“ 3 (ShopPerks.maxHearts)
 local DOOR_CRACK, DOOR_OPEN = math.rad(14), math.rad(88)
 local REMIND_AFTER, PULL_IN_AFTER = 18, 40 -- Sekunden, wenn jemand draußen bleibt
+local AUTO_OPEN_AFTER = 7 -- Sekunden: klopft keiner, öffnet Mrs. Wagner von selbst
+local FENCE_RADIUS = 13 -- unsichtbarer Halbkreis vor der Haustür: so weit kann man vor dem Klopfen weg
 
 -- Stellen in der Eingangshalle (x, z relativ zum Haus)
 local SPOTS = {
@@ -498,6 +500,7 @@ function Kapitel2.start()
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
 			player:SetAttribute("Sneaking", false)
+			player:SetAttribute("Hiding", nil)
 			humanoid.WalkSpeed = frozen and 0 or WALK_SPEED
 			humanoid.JumpHeight = frozen and 0 or 2
 			if candlesGiven then
@@ -746,7 +749,7 @@ function Kapitel2.start()
 							return
 						end
 						sfx("knock", leaf.Position, { count = 2, interval = 0.13, volume = 0.5 })
-						event:FireClient(player, { type = "hint", text = "Abgeschlossen.", seconds = 2 })
+						event:FireClient(player, { type = "hint", text = door.lockHint or "Locked.", seconds = 2 })
 						return
 					end
 					sfx("doorCreak", leaf.Position, { volume = 0.45 })
@@ -760,6 +763,7 @@ function Kapitel2.start()
 	-- In den Betten im Gästezimmer kann man sich hinlegen (E). Liegen alle, schlafen sie
 	-- ein – hier geht es später mit der Nacht weiter.
 	local startNight -- wird weiter unten gesetzt (Night.lua)
+	local unlockAfterArrival -- gibt Keller, Flur usw. frei (weiter unten gesetzt)
 	local lying = {} -- Spieler -> Bett
 	local lieToken = {} -- Spieler -> Nummer (bricht ein laufendes Hinlegen ab)
 	local asleep = false
@@ -802,6 +806,9 @@ function Kapitel2.start()
 			return
 		end
 		asleep = true
+		if unlockAfterArrival then
+			unlockAfterArrival()
+		end
 		remotes:SetAttribute("Night", true)
 		event:FireAllClients({ type = "sleep" })
 		print("Kapitel 2: Alle liegen im Bett – die erste Nacht beginnt.")
@@ -990,18 +997,24 @@ function Kapitel2.start()
 
 	------------------------------------------------------------------ Aktionen
 	local actions = {}
+	local openedByHerself = false -- niemand hat geklopft: Mrs. Wagner macht von selbst auf
 	function actions.knock()
-		sfx("knock", doorFront, { count = 3, interval = 0.42 })
 		setMovement(false)
-		task.wait(3.2)
+		if openedByHerself then
+			task.wait(0.4)
+			return
+		end
+		sfx("knock", doorFront, { count = 3, interval = 0.42 })
+		task.wait(2.2)
 	end
 	function actions.stepsInside()
 		local from, to = hall(Vector2.new(1.5, 1.5)), hall(SPOTS.mrsStart)
-		for i = 0, 5 do
-			sfx("stepWood", from:Lerp(to, i / 5) + Vector3.new(0, 0.5, 0), { volume = 0.9, maxDistance = 60 })
-			task.wait(0.68)
+		-- kurz: Mrs. Wagner ist schon nah an der Tür (sie macht bald auf)
+		for i = 0, 3 do
+			sfx("stepWood", from:Lerp(to, i / 3) + Vector3.new(0, 0.5, 0), { volume = 0.9, maxDistance = 60 })
+			task.wait(0.55)
 		end
-		task.wait(2) -- Stille hinter der Tür
+		task.wait(0.8) -- kurze Stille hinter der Tür
 	end
 	function actions.doorCrack()
 		sfx("doorCreak", doorFront, { volume = 0.8 })
@@ -1417,6 +1430,100 @@ function Kapitel2.start()
 		end
 	end
 
+	------------------------------------------------------------------ Ankunft: Licht, Zaun, gesperrte Türen
+	-- Schwaches, kaltes Mondlicht über der Veranda (keine Lampe zu sehen: das Haus bleibt dunkel),
+	-- damit man vor der Haustür etwas erkennt.
+	local porchLight = Instance.new("Part")
+	porchLight.Name = "PorchMoonlight"
+	porchLight.Size = Vector3.new(0.2, 0.2, 0.2)
+	porchLight.Transparency = 1
+	porchLight.Anchored = true
+	porchLight.CanCollide = false
+	porchLight.CanQuery = false
+	porchLight.CanTouch = false
+	porchLight.CFrame = CFrame.new(doorFront + origin.LookVector * 4 + Vector3.new(0, 4, 0)) -- 4 Studs vor der Tür (Haus-Vorderseite = LookVector), 4 höher
+	local moon = Instance.new("PointLight")
+	moon.Range = 24
+	moon.Brightness = 1.2
+	moon.Color = Color3.fromRGB(176, 190, 220)
+	moon.Shadows = false
+	moon.Parent = porchLight
+	porchLight.Parent = workspace
+
+	-- Unsichtbarer Halbkreis vor der Haustür: vor dem Klopfen und bis man drin ist, läuft man nicht weit weg.
+	local fence
+	local function buildFence()
+		fence = Instance.new("Folder")
+		fence.Name = "ArrivalFence"
+		local segments = 14
+		local function point(a)
+			return (origin * CFrame.new(-2 + FENCE_RADIUS * math.sin(a), House.BASE + 5, -Route.HOUSE_SIZE.Z / 2 - FENCE_RADIUS * math.cos(a))).Position
+		end
+		for i = 0, segments - 1 do
+			local a = point(-math.pi / 2 + i / segments * math.pi)
+			local b = point(-math.pi / 2 + (i + 1) / segments * math.pi)
+			local wall = Instance.new("Part")
+			wall.Name = "FenceWall"
+			wall.Size = Vector3.new(1, 40, (b - a).Magnitude + 0.4)
+			wall.CFrame = CFrame.lookAt((a + b) / 2, b)
+			wall.Transparency = 1
+			wall.Anchored = true
+			wall.CanQuery = false
+			wall.CanTouch = false
+			wall.Parent = fence
+		end
+		fence.Parent = workspace
+	end
+
+	-- Beim Ankommen darf man nur die Halle, die Treppe und oben das Gästezimmer betreten:
+	-- Keller, Flur nach hinten, Wohnzimmer und Spielzimmer sind zu, bis die Nacht beginnt.
+	local arrivalLocks = {}
+	local ARRIVAL_DOORS = {
+		{ 52.12, 34, "E" }, -- Kellertür
+		{ 51.4, 54.15, "E", keepClosed = true }, -- Halle -> Flur (die Wagners gehen hier hinaus)
+		{ 54.25, 63, "E" }, -- Wohnzimmer
+		{ 54.25, 56.8, "O" }, -- Galerie -> Spielzimmer (und weiter in den langen Flur)
+	}
+	local function lockForArrival()
+		for _, spec in ARRIVAL_DOORS do
+			local door = Mansion.doorAt(spec[1], spec[2], spec[3])
+			if door and not door.locked and door.model then
+				table.insert(arrivalLocks, { door = door, angle = spec.keepClosed and 0 or door.angle })
+				door.locked = true
+				door.lockHint = "Not now. Your room is upstairs."
+				if door.angle ~= 0 then
+					door.angle = 0
+					door.model:PivotTo(door.frame(0))
+				end
+				if door.prompt then
+					door.prompt.ActionText = "Open"
+				end
+			end
+		end
+	end
+	unlockAfterArrival = function()
+		print("Kapitel 2: " .. #arrivalLocks .. " Türen wieder offen (die Nacht beginnt).")
+		for _, entry in arrivalLocks do
+			entry.door.locked = false
+			entry.door.lockHint = nil
+			if entry.angle > 0 then
+				task.spawn(moveDoor, entry.door, entry.angle, 0.05)
+			end
+		end
+		table.clear(arrivalLocks)
+	end
+	if not testStart and not tour then
+		lockForArrival()
+		print("Kapitel 2: " .. #arrivalLocks .. " Türen bis zur Nacht zu (Keller, Flur, Wohnzimmer, Spielzimmer).")
+		buildFence()
+		task.spawn(function()
+			while not inside do
+				task.wait(0.3)
+			end
+			fence:Destroy()
+		end)
+	end
+
 	local firstJoin
 	local function onPlayerAdded(player)
 		spawnPlayer(player)
@@ -1445,9 +1552,17 @@ function Kapitel2.start()
 				if tour then
 					return
 				end
-				task.wait(5)
+				task.wait(1.5)
 				if prompt.Parent then
 					prompt.Enabled = true
+				end
+				-- klopft keiner, macht Mrs. Wagner nach ein paar Sekunden von selbst auf
+				task.wait(AUTO_OPEN_AFTER)
+				if not started then
+					started = true
+					openedByHerself = true
+					prompt:Destroy()
+					task.spawn(runScene)
 				end
 			end)
 		end

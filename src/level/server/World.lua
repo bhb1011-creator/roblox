@@ -468,12 +468,15 @@ local function buildLayby(parent, segments)
 		local here, ahead = path[i], path[i + 1]
 		local across = (ahead - here).Unit:Cross(Vector3.yAxis)
 		for _, side in { -1, 1 } do
-			if rng:NextNumber() < 0.8 then
-				local spot = here + across * side * rng:NextNumber(2.7, 3.1)
-				local size = rng:NextNumber(0.5, 0.9)
+			local roll = rng:NextNumber()
+			local spot = here + across * side * rng:NextNumber(2.7, 3.1)
+			local size = rng:NextNumber(0.5, 0.9)
+			local stretch = rng:NextNumber(0.8, 1.2)
+			-- auf dem Hof vor der Veranda keine Randsteine (sahen dort wie verlorene Klötze aus)
+			if roll < 0.8 and Route.distanceToHouse(spot.X, spot.Z) > 0.5 then
 				Parts.new("Part", {
 					Name = "PathStone",
-					Size = Vector3.new(size, size * 0.55, size * rng:NextNumber(0.8, 1.2)),
+					Size = Vector3.new(size, size * 0.4, size * stretch),
 					CFrame = CFrame.new(spot.X, Route.groundY(spot.X, spot.Z) + size * 0.15, spot.Z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), rng:NextNumber(-0.2, 0.2)),
 					Color = Color3.fromRGB(176, 172, 162),
 					Material = Enum.Material.Slate,
