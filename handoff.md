@@ -1054,3 +1054,36 @@ ShopLogos und Lobby-Client in der Lobby vorhanden, USE_RECORDINGS = false im Spi
 - Nichts davon ist auf Roblox hochgeladen (echter Stand dort: K2-2026-11-17b). Hochladen nur privat und nur, wenn Ben es sagt.
 - Tipps fürs Testen: SpielTest in Studio öffnen → Play → rechts Shop-Sachen wählen → links Start. Hot-Reload per
   `python3 -m http.server 8765 --bind 127.0.0.1` in `src` + `HttpService:GetAsync` in Edit, dann `save_place`.
+
+## K2-2026-12-05a – Name, Englisch, Lobby-Auto (Commit c23b03d)
+- Name „Projekt Sarp: Guesthouse“, Texte englisch, Lobby-Auto bleibt stehen (Innenraum aus Kapitel 1), Überlagerungen behoben.
+
+## K2-2026-12-05b – Lobby (Commit 7a66bd6)
+- 2 Lobby-Musikstücke (`LobbyMusic.client`, `Config.LOBBY_MUSIC`), Lagerfeuer-Knistern (Camp.lua).
+- Kiosk-Regale mit echten Waren (`shared/ShopModels.lua`), Preisschilder, „Look closer“ öffnet den Artikel.
+- Revive-Abzeichen (ShopLogos `Revive`/`Revive3`, Erste-Hilfe-Koffer). Anprobe: immer nur ein Teil. Wohnwagen-Räder.
+
+## K2-2026-12-05c – Kapitel 2 Anfang und Verstecke (Commit 15ac8e3)
+- Kapitel2.lua: Margarete öffnet nach 7 s selbst (`AUTO_OPEN_AFTER`), unsichtbarer Halbkreis-Zaun (`FENCE_RADIUS` 13) bis man drin ist, Mondlicht vor der Tür (PorchMoonlight).
+- Bis zur Nacht zu: Keller, Flur hinten, Wohnzimmer, Spielzimmer („Not now. Your room is upstairs.“); `fallAsleep()` schließt wieder auf.
+- Leiser: Sarps Schritte, Atmen, Herzschlag.
+- Verstecke: Kamera im Schrank / unter dem Tisch / hinter dem Vorhang, dunkle Seitenränder (HidePeek). Partner im Versteck unsichtbar (Attribut `Hiding`).
+- Sarp: Weg um Tisch und Stühle herum, schaut nur besetzte Verstecke lange an, leere nur manchmal kurz.
+- Kapitel 1: gelbe Leuchtstreifen im Auto weg, Gartentor im Zaun vor dem Haus, keine Wegsteine mehr auf dem Hof.
+- Geprüft: Zaun, Licht, Tür, Sperren (Konsole), die 3 Versteck-Ansichten (Bilder), Weg vor der Veranda.
+- Nicht geprüft: Verstecken per Taste E (Prompt ließ sich im Test nicht auslösen), Sarps Laufweg live, Partner-Unsichtbarkeit (2 Spieler), Aufschließen in der Nacht, Lautstärke mit Ohren.
+
+## K2-2026-12-05d – Parkplatz (Commit 3cef4f0)
+- 6 Buchten à 10 Studs (`Config.BAY_HALF_WIDTH`), x = ±43/±53/±63. Innen je eine VIP-Bucht (Solo und Duo) mit Sportwagen, goldene Linien, Schild „VIP SOLO/DUO – Sports Car owners only“.
+- Einsteigen nur mit `Owned.SportsCar` (CarQueue `ownsSportsCar`), sonst Meldung. Gilt für jeden Sitz.
+- Namensschild: „★ VIP“ für Sportwagen-Besitzer ohne SARP VIP (ShopBadges).
+- Aussteigen jetzt vorne am Auto (seitlich steht das Nachbarauto).
+- Geprüft in LobbyTest: Buchten, Sportwagen steht richtig, Schild. Nicht geprüft: Einsteigen mit/ohne Besitz, Fahrt aus der VIP-Bucht.
+
+## Vorschaubilder (5. Dez.)
+- `assets/store/vorschau_*_1920x1080.png`: Sarp im Türrahmen, Esszimmer, Auto innen, Haus außen (aus Bens Downloads, auf 16:9 zugeschnitten).
+
+## Offen (Stand 5. Dez.)
+- Online auf Roblox ist noch K2-2026-12-01a. Hochladen nur privat und nur, wenn Ben es sagt; Public klickt Ben selbst.
+- Vor dem Veröffentlichen: Maturity-&-Compliance-Fragebogen im Creator Hub (macht Ben).
+- Testen siehe Liste „Nicht geprüft“ oben.
