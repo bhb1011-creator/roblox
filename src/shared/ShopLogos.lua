@@ -59,6 +59,9 @@ local LOGOS = {
 	HikerSet = { face = { Color3.fromRGB(150, 116, 36), Color3.fromRGB(34, 34, 20) }, rim = { Color3.fromRGB(252, 244, 214), Color3.fromRGB(140, 124, 80) }, ribbon = Color3.fromRGB(46, 50, 30), ribbonText = Color3.fromRGB(252, 236, 170), label = "HIKER", kicker = "SET" },
 	NightWalkSet = { face = { Color3.fromRGB(34, 46, 92), Color3.fromRGB(6, 8, 18) }, rim = { Color3.fromRGB(214, 226, 255), Color3.fromRGB(100, 112, 150) }, ribbon = Color3.fromRGB(16, 20, 40), ribbonText = Color3.fromRGB(214, 226, 255), label = "NIGHT WALK", kicker = "SET" },
 	RoadTripSet = { face = { Color3.fromRGB(176, 86, 40), Color3.fromRGB(40, 14, 12) }, rim = { Color3.fromRGB(255, 230, 186), Color3.fromRGB(150, 92, 52) }, ribbon = Color3.fromRGB(40, 14, 12), ribbonText = Color3.fromRGB(255, 220, 170), label = "ROAD TRIP", kicker = "SET" },
+	-- Kiosk: Revives (Erste-Hilfe-Koffer mit Kreuz)
+	Revive = { face = { Color3.fromRGB(150, 30, 34), Color3.fromRGB(34, 6, 8) }, rim = { Color3.fromRGB(248, 236, 226), Color3.fromRGB(150, 120, 110) }, ribbon = Color3.fromRGB(240, 232, 220), ribbonText = Color3.fromRGB(140, 24, 28), label = "REVIVE", kicker = "EXTRA LIFE" },
+	Revive3 = { face = { Color3.fromRGB(150, 30, 34), Color3.fromRGB(34, 6, 8) }, rim = { Color3.fromRGB(255, 226, 140), Color3.fromRGB(150, 104, 30) }, ribbon = Color3.fromRGB(240, 232, 220), ribbonText = Color3.fromRGB(140, 24, 28), label = "3X REVIVE", kicker = "EXTRA LIVES", rays = true },
 }
 
 local function round(frame)
@@ -158,6 +161,36 @@ function ICONS.ThreeHearts(icon, style, z)
 	heart(icon, 0.82, 0.52, 0.38, Color3.fromRGB(226, 70, 76), z)
 	heart(icon, 0.5, 0.42, 0.6, Color3.fromRGB(246, 70, 72), z + 2)
 	sparkle(icon, 0.74, 0.18, 0.16, Color3.fromRGB(255, 220, 210), z + 4)
+end
+-- Erste-Hilfe-Koffer: heller Koffer mit rotem Kreuz und dunklem Griff
+local function medkit(parent, x, y, size, z)
+	local box = shape(parent, x, y, size, size * 0.72, Color3.new(1, 1, 1), z, { BackgroundTransparency = 1 })
+	local handle = shape(box, 0.5, 0.02, 0.4, 0.2, Color3.fromRGB(40, 36, 38), z, { BackgroundTransparency = 1 })
+	create("UICorner", { CornerRadius = UDim.new(0.4, 0), Parent = handle })
+	create("UIStroke", { Color = Color3.fromRGB(40, 36, 38), Thickness = 3, Parent = handle })
+	local case = vgrad(shape(box, 0.5, 0.58, 1, 0.84, Color3.fromRGB(246, 240, 232), z + 1), Color3.fromRGB(255, 252, 246), Color3.fromRGB(206, 196, 186))
+	create("UICorner", { CornerRadius = UDim.new(0.16, 0), Parent = case })
+	create("UIStroke", { Color = Color3.fromRGB(90, 70, 66), Thickness = 1.5, Parent = case })
+	local red = Color3.fromRGB(206, 40, 44)
+	shape(case, 0.5, 0.52, 0.2, 0.62, red, z + 2)
+	shape(case, 0.5, 0.52, 0.42, 0.3, red, z + 2)
+	gloss(case, 0.5, 0.2, 0.86, 0.26, z + 3, 0.45)
+	return box
+end
+function ICONS.Revive(icon, style, z)
+	-- Herzschlag-Linie hinter dem Koffer: er bringt dich zurück
+	local pulse = { { 0.02, 0.62 }, { 0.2, 0.62 }, { 0.26, 0.48 }, { 0.32, 0.76 }, { 0.38, 0.62 }, { 0.98, 0.62 } }
+	for i = 1, #pulse - 1 do
+		line(icon, pulse[i][1], pulse[i][2], pulse[i + 1][1], pulse[i + 1][2], 0.03, Color3.fromRGB(255, 200, 190), z, 0.35)
+	end
+	medkit(icon, 0.56, 0.54, 0.66, z + 1)
+	sparkle(icon, 0.86, 0.18, 0.16, Color3.fromRGB(255, 230, 220), z + 6)
+end
+function ICONS.Revive3(icon, style, z)
+	medkit(icon, 0.26, 0.6, 0.42, z)
+	medkit(icon, 0.74, 0.6, 0.42, z)
+	medkit(icon, 0.5, 0.48, 0.52, z + 4)
+	sparkle(icon, 0.88, 0.16, 0.16, Color3.fromRGB(255, 240, 190), z + 9)
 end
 function ICONS.DoubleCoins(icon, style, z)
 	coinFace(icon, 0.36, 0.56, 0.56, z, nil)

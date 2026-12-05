@@ -56,15 +56,16 @@ Config.PRODUCTS = {
 	},
 }
 
--- Snacks im Kiosk, die im Spiel helfen. Gekauft wird später mit Münzen aus dem Spiel.
-Config.SNACKS = {
-	{ title = "Energy bar", description = "Run faster for a short time.", price = 25, color = Color3.fromRGB(200, 60, 40) },
-	{ title = "Coffee", description = "Sprint longer without getting tired.", price = 30, color = Color3.fromRGB(110, 70, 40) },
-	{ title = "Chocolate", description = "Restores a little health.", price = 20, color = Color3.fromRGB(90, 50, 30) },
-	{ title = "Energy drink", description = "Hear sounds earlier.", price = 35, color = Color3.fromRGB(60, 160, 60) },
-	{ title = "Batteries", description = "The flashlight lasts longer.", price = 40, color = Color3.fromRGB(220, 180, 40) },
-	{ title = "Chips", description = "Simply tasty. Helps against hunger.", price = 15, color = Color3.fromRGB(230, 200, 60) },
+-- Die Kiosk-Waren (Snacks & Gear) stehen in ShopCatalog.ITEMS, die Revives oben in PRODUCTS.
+
+-- Lobby: zwei ruhige Musikstücke im Wechsel (freie Musik aus dem Roblox Creator Store, APM/DistroKid)
+-- und das Knistern am Lagerfeuer (3D, wird lauter, wenn man näher kommt).
+Config.LOBBY_MUSIC = {
+	{ id = "rbxassetid://1837297232", title = "Haven of Solitude" },
+	{ id = "rbxassetid://116380690688797", title = "Tracing Taiga" },
 }
+Config.LOBBY_MUSIC_VOLUME = 0.32
+Config.LOBBY_CAMPFIRE_SOUND = "rbxassetid://80452926297091" -- Lagerfeuer in der Natur
 
 -- Sounds für Level 1. Die Dateien liegen im Ordner assets/audio. Nach dem Hochladen bei
 -- Roblox die ID hier eintragen, z. B. "rbxassetid://1234567890". Leer = Sound fällt weg.
@@ -221,7 +222,7 @@ Config.TEST_START_KAPITEL2 = ""
 Config.TEST_AUTOSTART = ""
 -- Versionsnummer: steht beim Laden auf dem Bildschirm und im Output. So sieht man sofort,
 -- ob in Studio wirklich der neueste Stand läuft (nach "git pull").
-Config.BUILD = "K2-2026-12-05a"
+Config.BUILD = "K2-2026-12-05b"
 
 -- Tester: diese Roblox-Konten besitzen im Shop alles (alle Pässe, Skins, Kleidung, Packs, den
 -- Sportwagen, viele Snacks und Münzen) – im echten Spiel und in Studio. Sonst niemand.

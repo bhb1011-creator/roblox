@@ -122,6 +122,17 @@ local function buildFirePit(parent)
 	local flame = addFire(pit, base * CFrame.new(0, 1.5, 0), 8)
 	Parts.light("PointLight", flame, { Range = 40, Brightness = 2.6, Color = Color3.fromRGB(255, 140, 60), Shadows = true })
 	CollectionService:AddTag(flame, "Campfire")
+	-- Knistern (3D: nah laut, ab ca. 60 Studs nicht mehr zu hören)
+	local crackle = Instance.new("Sound")
+	crackle.Name = "CampfireCrackle"
+	crackle.SoundId = Config.LOBBY_CAMPFIRE_SOUND
+	crackle.Volume = 0.7
+	crackle.Looped = true
+	crackle.RollOffMode = Enum.RollOffMode.InverseTapered
+	crackle.RollOffMinDistance = 8
+	crackle.RollOffMaxDistance = 60
+	crackle.Parent = flame
+	crackle:Play()
 
 	-- Schwenkgrill: Dreibein mit Kette und Grillrost über dem Feuer
 	local apex = base * CFrame.new(0, 10, 0)

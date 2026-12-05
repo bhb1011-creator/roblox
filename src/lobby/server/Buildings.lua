@@ -1,11 +1,13 @@
--- Gebäude am Südrand: begehbarer Kiosk mit Verkäufer und drei Snack-Regalen,
--- kleiner Kiosk (früher Kassenhäuschen) für Snacks und Wiederbelebungen, große Bestenliste,
+-- Gebäude am Südrand: begehbarer Kiosk mit Verkäufer und drei Regalen (Snacks, Specials, Revives),
+-- kleiner Kiosk (früher Kassenhäuschen) für Snacks und Revives, große Bestenliste,
 -- verlassener Wohnwagen. Beide Verkäufer öffnen das Kiosk-Menü (Shop.client.lua).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local ShopCatalog = require(ReplicatedStorage.Shared.ShopCatalog)
+local ShopModels = require(ReplicatedStorage.Shared.ShopModels)
 
 local Layout = require(script.Parent.Layout)
 local Parts = require(game:GetService("ReplicatedStorage").Shared.Parts)
@@ -82,28 +84,108 @@ local function createNpc(parent, feet, options)
 	return npc
 end
 
--- Lockeres Snack-Regal: drei Böden mit je drei Snacks und Preisschild.
--- Rückwand bei +Z, Waren zeigen nach -Z.
-local function buildSnackShelf(block, cframe, firstSnack)
+-- Ware auf einen Regalboden stellen: Modell bauen, dann so verschieben, dass es auf `spot` steht
+local function standOn(parent, spot, build)
+	local holder = Instance.new("Model")
+	holder.Name = "Ware"
+	build(holder)
+	holder.WorldPivot = CFrame.new()
+	local cf, size = holder:GetBoundingBox()
+	holder:PivotTo(spot * CFrame.new(-cf.X, size.Y / 2 - cf.Y, -cf.Z))
+	holder.Parent = parent
+	return holder
+end
+
+local function priceText(entry)
+	local parts = {}
+	if entry.coins then
+		table.insert(parts, entry.coins .. " coins")
+	end
+	if entry.robux then
+		table.insert(parts, "R$ " .. entry.robux)
+	end
+	return table.concat(parts, "  ·  ")
+end
+
+-- was in den Regalen steht: jede Zeile ist ein Regalboden (von unten nach oben)
+local function kioskWares()
+	local items = {}
+	for _, item in ShopCatalog.ITEMS do
+		items[item.id] = item
+	end
+	local products = {}
+	for index, product in Config.PRODUCTS do
+		products[product.amount] = { id = "Product" .. index, title = product.title, robux = product.robux, amount = product.amount }
+	end
+	local function snack(id)
+		return items[id] and { kind = "snack", id = id, entry = items[id], scale = id == "XRayGlasses" and 0.6 or 0.5 }
+	end
+	local function revive(amount)
+		local product = products[amount]
+		-- das 3er-Paket ist breit: nur eins in der Mitte
+		return product and { kind = "revive", id = product.id, entry = product, amount = amount, scale = amount > 1 and 0.48 or 0.5, single = amount > 1 }
+	end
+	local box = { kind = "box" }
+	return {
+		{ title = "SNACKS", rows = { snack("EnergyBar"), snack("Coffee"), snack("MintGum") } },
+		{ title = "SPECIALS", rows = { box, snack("GummyBears"), snack("XRayGlasses") } },
+		{ title = "REVIVES", rows = { box, revive(1), revive(3) } },
+	}
+end
+
+-- Kiosk-Regal: drei Böden, auf jedem dieselbe Ware dreimal nebeneinander (die Modelle aus dem
+-- Kiosk-Menü) mit Preisschild und „Look closer“. Kartons = Vorrat. Rückwand bei +Z, Waren zeigen nach -Z.
+local function buildKioskShelf(parent, block, base, cframe, shelf)
 	local width, height, depth = 6, 5.6, 1.6
-	local snacks = Config.SNACKS
 	block("ShelfBack", Vector3.new(width, height, 0.2), cframe * CFrame.new(0, height / 2, depth / 2), COLORS.trim, Enum.Material.Wood)
 	for _, x in { -width / 2, width / 2 } do
 		block("ShelfSide", Vector3.new(0.2, height, depth), cframe * CFrame.new(x, height / 2, 0), COLORS.trim, Enum.Material.Wood)
 	end
 	block("ShelfTop", Vector3.new(width + 0.2, 0.2, depth), cframe * CFrame.new(0, height, 0), COLORS.trim, Enum.Material.Wood)
-	for level = 0, 2 do
-		local y = 0.5 + level * 1.7
-		block("ShelfBoard", Vector3.new(width, 0.15, depth), cframe * CFrame.new(0, y, 0), COLORS.wood, Enum.Material.Wood)
+	for level, row in shelf.rows do
+		local y = 0.5 + (level - 1) * 1.7
+		block("ShelfBoard", Vector3.new(width - 0.2, 0.15, depth - 0.1), cframe * CFrame.new(0, y, -0.05), COLORS.wood, Enum.Material.Wood) -- liegt zwischen den Seiten, hinten an der Rückwand
 		for i = 0, 2 do
-			local snack = snacks[(firstSnack + level * 3 + i - 1) % #snacks + 1]
 			local x = -width / 2 + (i + 0.5) * width / 3
-			block("Snack", Vector3.new(0.9, 1.1, 0.45), cframe * CFrame.new(x, y + 0.63, -0.1), snack.color, Enum.Material.SmoothPlastic, { CanCollide = false })
-			block("PriceTag", Vector3.new(0.7, 0.25, 0.04), cframe * CFrame.new(x, y, -depth / 2 - 0.02), Color3.fromRGB(240, 235, 220), Enum.Material.SmoothPlastic, { CanCollide = false })
+			local spot = base * cframe * CFrame.new(x, y + 0.075, -0.15)
+			if row.single and i ~= 1 then
+				continue
+			elseif row.kind == "box" then
+				standOn(parent, spot, function(holder)
+					ShopModels.box(holder, CFrame.new(), 0.6, level * 3 + i)
+				end)
+			elseif row.kind == "snack" then
+				standOn(parent, spot, function(holder)
+					ShopModels.snack(holder, row.id, CFrame.new(), row.scale)
+				end)
+			else
+				standOn(parent, spot, function(holder)
+					ShopModels.revive(holder, row.amount, CFrame.new(), row.scale)
+				end)
+			end
+		end
+		if row.entry then
+			local tag = block("PriceTag", Vector3.new(2.6, 0.5, 0.05), cframe * CFrame.new(0, y - 0.06, -depth / 2 - 0.03), Color3.fromRGB(240, 235, 220), Enum.Material.SmoothPlastic, { CanCollide = false })
+			local gui = Parts.surfaceGui(tag, Enum.NormalId.Front)
+			gui.PixelsPerStud = 90
+			local ink = Color3.fromRGB(45, 36, 30)
+			Parts.text(gui, { Text = row.entry.title, Font = Enum.Font.SpecialElite, TextColor3 = ink, Size = UDim2.fromScale(0.94, 0.5), Position = UDim2.fromScale(0.03, 0.04) })
+			Parts.text(gui, { Text = priceText(row.entry), Font = Enum.Font.GothamMedium, TextColor3 = ink, Size = UDim2.fromScale(0.94, 0.38), Position = UDim2.fromScale(0.03, 0.56) })
+			-- „Look closer“ öffnet das Kiosk-Menü gleich bei dieser Ware
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.ActionText = "Look closer"
+			prompt.ObjectText = row.entry.title
+			prompt.HoldDuration = 0
+			prompt.MaxActivationDistance = 6
+			prompt.RequiresLineOfSight = false
+			prompt.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton
+			prompt:SetAttribute("ShopItem", row.id)
+			CollectionService:AddTag(prompt, "KioskPrompt")
+			prompt.Parent = tag
 		end
 	end
-	local header = block("ShelfSign", Vector3.new(3, 0.8, 0.1), cframe * CFrame.new(0, height + 0.6, 0.3), Color3.fromRGB(170, 40, 35), Enum.Material.SmoothPlastic, { CanCollide = false })
-	Parts.text(Parts.surfaceGui(header, Enum.NormalId.Front), { Text = "SNACKS" })
+	local header = block("ShelfSign", Vector3.new(3.4, 0.8, 0.1), cframe * CFrame.new(0, height + 0.6, 0.3), Color3.fromRGB(170, 40, 35), Enum.Material.SmoothPlastic, { CanCollide = false })
+	Parts.text(Parts.surfaceGui(header, Enum.NormalId.Front), { Text = shelf.title, Font = Enum.Font.SpecialElite, Size = UDim2.fromScale(0.9, 0.8), Position = UDim2.fromScale(0.05, 0.1) })
 end
 
 local function buildShop(parent)
@@ -212,9 +294,13 @@ local function buildShop(parent)
 	block("CoffeeMachine", Vector3.new(1.6, 2, 1.2), CFrame.new(-12, 4.8, D / 2 - T - 0.9), COLORS.darkMetal, Enum.Material.Metal)
 	block("CoffeeLight", Vector3.new(0.3, 0.3, 0.05), CFrame.new(-11.6, 5.2, D / 2 - T - 1.53), Color3.fromRGB(255, 80, 60), Enum.Material.Neon)
 	block("CupStack", Vector3.new(0.5, 1, 0.5), CFrame.new(-10.6, 4.3, D / 2 - T - 0.9), Color3.fromRGB(235, 235, 230))
+	-- Preistafel: dieselben Waren und Preise wie im Kiosk-Menü
 	local priceLines = {}
-	for _, snack in Config.SNACKS do
-		table.insert(priceLines, snack.title .. "  " .. snack.price)
+	for _, item in ShopCatalog.ITEMS do
+		table.insert(priceLines, item.title .. "  " .. item.coins .. " coins")
+	end
+	for _, product in Config.PRODUCTS do
+		table.insert(priceLines, product.title .. "  R$ " .. product.robux)
 	end
 	local prices = block("PriceBoard", Vector3.new(9, 3.2, 0.15), CFrame.new(-8, 7.6, D / 2 - T - 0.1), Color3.fromRGB(25, 25, 25))
 	Parts.text(Parts.surfaceGui(prices, Enum.NormalId.Front, true), {
@@ -225,10 +311,11 @@ local function buildShop(parent)
 		Position = UDim2.fromScale(0.05, 0.06),
 	})
 
-	-- Drei lockere Snack-Regale
-	buildSnackShelf(block, CFrame.new(-W / 2 + T + 0.8, 0.4, -4) * CFrame.Angles(0, math.rad(-90), 0), 1)
-	buildSnackShelf(block, CFrame.new(W / 2 - T - 0.8, 0.4, -5) * CFrame.Angles(0, math.rad(90), 0), 4)
-	buildSnackShelf(block, CFrame.new(W / 2 - T - 0.8, 0.4, 4) * CFrame.Angles(0, math.rad(90), 0), 2)
+	-- Drei Regale mit den echten Waren
+	local shelves = kioskWares()
+	buildKioskShelf(shop, block, base, CFrame.new(-W / 2 + T + 0.8, 0.4, -4) * CFrame.Angles(0, math.rad(-90), 0), shelves[1])
+	buildKioskShelf(shop, block, base, CFrame.new(W / 2 - T - 0.8, 0.4, -5) * CFrame.Angles(0, math.rad(90), 0), shelves[2])
+	buildKioskShelf(shop, block, base, CFrame.new(W / 2 - T - 0.8, 0.4, 4) * CFrame.Angles(0, math.rad(90), 0), shelves[3])
 
 	-- Stehtisch mit zwei Hockern am Fenster
 	Parts.column({ Name = "TablePole", Color = COLORS.darkMetal, Material = Enum.Material.Metal, Parent = shop }, 3.6, 0.3, base * CFrame.new(-8, 0.4, -7.5))
@@ -251,7 +338,7 @@ local function buildShop(parent)
 	shop.Parent = parent
 	createNpc(shop, base * CFrame.new(-8, 0.4, 6.2), {
 		name = "Shopkeeper",
-		action = "Buy snacks",
+		action = "Browse the kiosk",
 		tag = "ShopPrompt",
 		skin = Color3.fromRGB(205, 160, 125),
 		shirt = Color3.fromRGB(45, 70, 50),
@@ -293,7 +380,7 @@ local function buildBooth(parent)
 	booth.Parent = parent
 	createNpc(booth, Layout.BOOTH * CFrame.new(1, 0.4, frontZ + 3.2), {
 		name = "Kiosk",
-		action = "Buy snacks",
+		action = "Browse the kiosk",
 		tag = "KioskPrompt",
 		distance = 12,
 		skin = Color3.fromRGB(150, 105, 80),
@@ -408,8 +495,9 @@ local function buildCamper(parent)
 	CollectionService:AddTag(litWindow, "FlickerLamp")
 	block("Window", Vector3.new(3, 2, 0.12), CFrame.new(5, 5.2, -Wd / 2 - 0.05), Color3.fromRGB(25, 28, 32), Enum.Material.Glass)
 
+	-- Achse hinter der Tür: die Trittstufe vor der Tür darf nicht im Rad stecken
 	for _, z in { -Wd / 2 - 0.4, Wd / 2 + 0.4 } do
-		block("Wheel", Vector3.new(1, 2.6, 2.6), CFrame.new(1, 1.3, z) * CFrame.Angles(0, math.pi / 2, 0), Color3.fromRGB(25, 25, 25), Enum.Material.SmoothPlastic, { Shape = Enum.PartType.Cylinder })
+		block("Wheel", Vector3.new(1, 2.6, 2.6), CFrame.new(4.2, 1.3, z) * CFrame.Angles(0, math.pi / 2, 0), Color3.fromRGB(25, 25, 25), Enum.Material.SmoothPlastic, { Shape = Enum.PartType.Cylinder })
 	end
 	block("Hitch", Vector3.new(4, 0.4, 0.4), CFrame.new(-L / 2 - 2, 1.4, 0), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
 	block("JackStand", Vector3.new(0.4, 1.4, 0.4), CFrame.new(-L / 2 - 3.5, 0.7, 0), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)

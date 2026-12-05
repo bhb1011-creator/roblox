@@ -29,6 +29,7 @@ local RealFigure = require(Shared:WaitForChild("RealFigure"))
 local Skins = require(Shared:WaitForChild("Skins"))
 local SportsCar = require(Shared:WaitForChild("SportsCar"))
 local Outfit = require(Shared:WaitForChild("Outfit"))
+local ShopModels = require(Shared:WaitForChild("ShopModels"))
 local remotes = ReplicatedStorage:WaitForChild("ShopRemotes")
 
 local player = Players.LocalPlayer
@@ -195,15 +196,15 @@ local boost = ShopCatalog.COIN_BOOST
 add({ id = boost.id, kind = "Boost", tab = "Coins", title = boost.title, description = boost.description, robux = boost.robux, productId = boost.productId, logo = boost.id, soon = true })
 -- Kiosk: Snacks und Extras
 for _, item in ShopCatalog.ITEMS do
-	add({ id = item.id, kind = "Item", tab = "Snacks", title = item.title, description = item.description .. "\nYou can use up to 3 snacks per round.", coins = item.coins, robux = item.robux, productId = item.productId, preview = { kind = "snack", item = item.id } })
+	add({ id = item.id, kind = "Item", tab = "Snacks", title = item.title, description = item.description .. "\nYou can use up to 3 kiosk items per round.", coins = item.coins, robux = item.robux, productId = item.productId, preview = { kind = "snack", item = item.id } })
 end
 for index, product in Config.PRODUCTS do
-	add({ id = "Product" .. index, kind = "Product", tab = "Extras", title = product.title, description = product.description, robux = product.robux, productId = product.id, preview = { kind = "revive", amount = product.amount, field = product.field } })
+	add({ id = "Product" .. index, kind = "Product", tab = "Extras", title = product.title, description = product.description, robux = product.robux, productId = product.id, preview = { kind = "revive", amount = product.amount, field = product.field }, badge = product.amount > 1 and "Revive3" or "Revive" })
 end
 
 -- "Fitting" ist die Anprobe: eigene Seite, auf der man Anzug und Kleidung zusammen ausprobiert
 local SHOP_TABS = { { "Bundles", "Bundles" }, { "Skins", "Suits & Skins" }, { "Clothing", "Clothing" }, { "Passes", "Passes" }, { "Coins", "Coins" }, { "Fitting", "Try On" } }
-local KIOSK_TABS = { { "Snacks", "Snacks" }, { "Extras", "Extras" } }
+local KIOSK_TABS = { { "Snacks", "Snacks & Gear" }, { "Extras", "Revives" } }
 
 -- aktuelle und alte Preise: coins, robux, oldCoins, oldRobux
 local function prices(entry)
@@ -313,33 +314,6 @@ local function coinStack(parent, amount, double)
 	end
 end
 
-local SNACK_COLORS = { EnergyBar = Color3.fromRGB(190, 60, 44), Coffee = Color3.fromRGB(230, 225, 215), MintGum = Color3.fromRGB(90, 170, 140), GummyBears = Color3.fromRGB(230, 170, 60), XRayGlasses = Color3.fromRGB(40, 40, 46) }
-local function snackModel(parent, id)
-	local color = SNACK_COLORS[id] or T.accent
-	if id == "EnergyBar" then
-		block(parent, Vector3.new(3, 0.5, 1.2), CFrame.Angles(0, math.rad(20), math.rad(8)), color)
-		block(parent, Vector3.new(1, 0.52, 1.22), CFrame.Angles(0, math.rad(20), math.rad(8)), Color3.fromRGB(240, 220, 170))
-	elseif id == "Coffee" then
-		block(parent, Vector3.new(2, 1.4, 1.4), CFrame.Angles(0, 0, math.rad(90)), color, nil, Enum.PartType.Cylinder)
-		block(parent, Vector3.new(0.2, 1.5, 1.5), CFrame.new(0, 1.05, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(60, 40, 30), nil, Enum.PartType.Cylinder)
-		block(parent, Vector3.new(0.6, 1.42, 1.42), CFrame.new(0, -0.1, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(150, 100, 60), Enum.Material.Cardboard, Enum.PartType.Cylinder)
-	elseif id == "MintGum" then
-		block(parent, Vector3.new(2, 1.3, 0.5), CFrame.Angles(0, math.rad(-20), 0), color)
-		block(parent, Vector3.new(2.02, 0.35, 0.52), CFrame.new(0, 0.3, 0) * CFrame.Angles(0, math.rad(-20), 0), Color3.fromRGB(235, 245, 240))
-	elseif id == "GummyBears" then
-		block(parent, Vector3.new(2, 2.4, 0.8), CFrame.new(), color, Enum.Material.Plastic)
-		for i, c in { Color3.fromRGB(200, 40, 40), Color3.fromRGB(60, 160, 60), Color3.fromRGB(240, 200, 40) } do
-			block(parent, Vector3.new(0.5, 0.5, 0.5), CFrame.new(-0.9 + i * 0.45, -1.35, -0.6), c, Enum.Material.Glass, Enum.PartType.Ball)
-		end
-	elseif id == "XRayGlasses" then
-		for _, x in { -0.7, 0.7 } do
-			block(parent, Vector3.new(0.12, 1, 1), CFrame.new(x, 0, 0) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(120, 230, 160), Enum.Material.Neon, Enum.PartType.Cylinder)
-			block(parent, Vector3.new(0.1, 1.15, 1.15), CFrame.new(x, 0, 0.04) * CFrame.Angles(0, math.rad(90), 0), color, Enum.Material.Metal, Enum.PartType.Cylinder)
-		end
-		block(parent, Vector3.new(0.5, 0.12, 0.12), CFrame.new(0, 0.2, 0), color, Enum.Material.Metal)
-	end
-end
-
 local function passModel(parent, id)
 	if id == "ThreeHearts" then
 		for i = -1, 1 do
@@ -361,15 +335,6 @@ local function passModel(parent, id)
 		block(parent, Vector3.new(0.4, 0.4, 0.2), CFrame.new(0, 0, -0.38), Color3.fromRGB(20, 20, 24), nil, Enum.PartType.Ball)
 	elseif id == "VipCar" then
 		SportsCar.build(parent, CFrame.new(), { paint = Color3.fromRGB(120, 24, 30) })
-	end
-end
-
-local function reviveModel(parent, amount)
-	for i = 1, math.min(amount, 3) do
-		local base = CFrame.new((i - (math.min(amount, 3) + 1) / 2) * 1.3, 0, 0)
-		block(parent, Vector3.new(0.4, 1.4, 0.4), base, Color3.fromRGB(230, 225, 215))
-		block(parent, Vector3.new(1.2, 0.4, 0.4), base, Color3.fromRGB(230, 225, 215))
-		block(parent, Vector3.new(0.42, 1.42, 0.42), base, Color3.fromRGB(190, 50, 46), Enum.Material.Neon)
 	end
 end
 
@@ -484,13 +449,13 @@ local function previewFor(entry, tried)
 				part.Parent = holder
 			end
 		elseif preview.kind == "snack" then
-			snackModel(holder, preview.item)
+			ShopModels.snack(holder, preview.item)
 		elseif preview.kind == "pass" then
 			passModel(holder, preview.pass)
 		elseif preview.kind == "coins" then
 			coinStack(holder, preview.amount, preview.double)
 		elseif preview.kind == "revive" then
-			reviveModel(holder, preview.amount)
+			ShopModels.revive(holder, preview.amount)
 		end
 		return fitForViewport(holder)
 	end)
@@ -1177,10 +1142,12 @@ local select, clearDetail -- weiter unten
 local thumbQueue = {}
 -- Skins, Sportauto, Kleidung, Bundles und Sets haben ein Logo: auf der Karte statt einer 3D-Figur, in der
 -- Detailansicht als Platzhalter, bis die Figur fertig aufgebaut ist.
-local LOGO_KINDS = { Skin = true, Clothing = true, Car = true, Pack = true, Outfit = true, Starter = true }
+-- Revives (Product) zeigen ihr Abzeichen (`badge`), in der Detailansicht danach den Koffer in 3D.
+local LOGO_KINDS = { Skin = true, Clothing = true, Car = true, Pack = true, Outfit = true, Starter = true, Product = true }
 local function previewLogoFor(entry)
-	if LOGO_KINDS[entry.kind] and ShopLogos.LOGOS[entry.id] then
-		return entry.id
+	local key = entry.badge or entry.id
+	if LOGO_KINDS[entry.kind] and ShopLogos.LOGOS[key] then
+		return key
 	end
 	return nil
 end
@@ -1507,7 +1474,7 @@ function select(entry)
 	info.Visible = true
 	actions.Visible = true
 	local rarity = entry.rarity and ShopCatalog.RARITIES[entry.rarity]
-	local kinds = { Skin = "Suit & skin", Car = "Car", Clothing = "Clothing", Outfit = "Clothing set", Pack = "Bundle", Starter = "Bundle", Pass = "Game pass", CoinPack = "Coins", Boost = "Boost", Item = "Snack", Product = "Extra" }
+	local kinds = { Skin = "Suit & skin", Car = "Car", Clothing = "Clothing", Outfit = "Clothing set", Pack = "Bundle", Starter = "Bundle", Pass = "Game pass", CoinPack = "Coins", Boost = "Boost", Item = "Kiosk item", Product = "Revive" }
 	kindLabel.Text = (kinds[entry.kind] or "") .. (rarity and (" · " .. rarity.title:sub(1, 1) .. rarity.title:sub(2):lower()) or "")
 	rarityDot.Visible = rarity ~= nil
 	rarityDot.BackgroundColor3 = rarity and rarity.color:Lerp(T.ink, 0.35) or T.inkMuted
@@ -1646,7 +1613,11 @@ function fillFitList()
 				local on = fitting.items[slot] == item.id
 				local note, color = fitNoteFor(entry)
 				fitRow(entry.title, note, color, on, nextOrder(), function()
-					fitting.items[slot] = (fitting.items[slot] ~= item.id) and item.id or nil
+					-- immer nur ein Teil an: das alte ausziehen, das neue anziehen (nochmal klicken = aus)
+					table.clear(fitting.items)
+					if not on then
+						fitting.items[slot] = item.id
+					end
 				end)
 			end
 		end
@@ -1729,7 +1700,7 @@ local function setOpen(value, wantedMode, target)
 	end
 	buildTabs(mode == "kiosk" and KIOSK_TABS or SHOP_TABS)
 	titleLabel.Text = mode == "kiosk" and "Kiosk" or "Shop"
-	subtitle.Text = mode == "kiosk" and "Snacks for the long night. Max. 3 per round." or "Open late. Try anything on. No refunds."
+	subtitle.Text = mode == "kiosk" and "Snacks, gear and revives for the long night." or "Open late. Try anything on. No refunds."
 	local entry = target and byId[target]
 	local tabTarget = not entry and target or nil -- auch ein Reiter als Ziel ("Skins")
 	hud.Visible = false
@@ -1834,7 +1805,7 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt, who)
 	elseif CollectionService:HasTag(prompt, "ShowroomItemPrompt") then
 		setOpen(true, "shop", prompt:GetAttribute("ShopItem"))
 	elseif CollectionService:HasTag(prompt, "KioskPrompt") or CollectionService:HasTag(prompt, "ShopPrompt") then
-		setOpen(true, "kiosk")
+		setOpen(true, "kiosk", prompt:GetAttribute("ShopItem")) -- am Regal: gleich die Ware zeigen
 	end
 end)
 
