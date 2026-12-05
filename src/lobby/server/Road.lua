@@ -126,7 +126,7 @@ function Road.build(parent)
 		Parts.new("Part", {
 			Name = "RoadSurface",
 			Size = Vector3.new(WIDTH, 4.2, length),
-			CFrame = cf * CFrame.new(0, -1.9, 0),
+			CFrame = cf * CFrame.new(0, -1.91, 0), -- 0.01 unter dem Parkplatz-Asphalt (Einfahrt überlappt)
 			Color = COLORS.asphalt,
 			Material = Enum.Material.Asphalt,
 			Parent = road,

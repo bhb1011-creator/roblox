@@ -90,12 +90,13 @@ local function buildFirePit(parent)
 
 	-- Glühende Kohlen
 	local rng = Random.new(8)
-	for _ = 1, 14 do
+	for index = 1, 14 do
 		local angle, distance = rng:NextNumber(0, math.pi * 2), rng:NextNumber(0, 2.2)
 		Parts.new("Part", {
 			Name = "Ember",
 			Size = Vector3.new(rng:NextNumber(0.4, 0.8), 0.3, rng:NextNumber(0.4, 0.8)),
-			CFrame = base * CFrame.new(math.cos(angle) * distance, 0.3, math.sin(angle) * distance) * CFrame.Angles(0, angle, 0),
+			-- jede Kohle etwas höher, sonst flackern überlappende Oberseiten
+			CFrame = base * CFrame.new(math.cos(angle) * distance, 0.3 + index * 0.012, math.sin(angle) * distance) * CFrame.Angles(0, angle, 0),
 			Color = rng:NextNumber() < 0.5 and Color3.fromRGB(255, 90, 20) or Color3.fromRGB(200, 40, 10),
 			Material = Enum.Material.Neon,
 			CanCollide = false,
@@ -367,7 +368,7 @@ local function buildInfoBoard(parent)
 	local block = Parts.builder(board, CFrame.new(Layout.INFO_BOARD))
 	local width, height = 13, 7
 	for _, x in { -width / 2 + 0.5, width / 2 - 0.5 } do
-		block("Post", Vector3.new(0.6, height + 2, 0.6), CFrame.new(x, (height + 2) / 2, 0.3), COLORS.darkWood, Enum.Material.Wood)
+		block("Post", Vector3.new(0.6, height + 2.15, 0.6), CFrame.new(x, (height + 2.15) / 2, 0.3), COLORS.darkWood, Enum.Material.Wood) -- Pfosten etwas höher als die Tafel
 	end
 	block("Roof", Vector3.new(width + 1, 0.4, 2), CFrame.new(0, height + 2.4, 0.1) * CFrame.Angles(math.rad(-12), 0, 0), COLORS.darkWood, Enum.Material.WoodPlanks)
 	local panel = block("Board", Vector3.new(width, height, 0.4), CFrame.new(0, 2 + height / 2, 0), COLORS.board, Enum.Material.Wood)

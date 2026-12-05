@@ -461,7 +461,7 @@ function CutsceneCar.build(parent)
 	------------------------------------------------------------------ Konsole zwischen den Sitzen
 	part("Console", Vector3.new(1.0, 0.9, 3.65), CFrame.new(0, 1.55, 0.375), DASH)
 	for _, side in { -1, 1 } do
-		part("ConsoleSide", Vector3.new(0.04, 0.55, 3.5), CFrame.new(side * 0.52, 1.6, 0.4), LEATHER_SOFT, M.Leather)
+		part("ConsoleSide", Vector3.new(0.04, 0.55, 3.5), CFrame.new(side * 0.51, 1.6, 0.4), LEATHER_SOFT, M.Leather) -- nicht bündig mit dem Sitzpolster
 		part("ConsoleStitch", Vector3.new(0.045, 0.02, 3.5), CFrame.new(side * 0.52, 1.86, 0.4), STITCH)
 	end
 	part("ConsoleWood", Vector3.new(0.9, 0.04, 1.7), CFrame.new(0, 2.02, -0.55), WOOD, M.Wood)

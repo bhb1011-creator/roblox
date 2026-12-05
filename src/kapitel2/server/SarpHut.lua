@@ -504,7 +504,7 @@ function SarpHut.build(parent, road, ground)
 	block("ArmchairSeat", Vector3.new(2.6, 1, 2.4), armchair * CFrame.new(0, 1.2, 0), Color3.fromRGB(86, 58, 44), M.Fabric)
 	deco("ArmchairBack", Vector3.new(2.6, 2.8, 0.6), armchair * CFrame.new(0, 2.6, 1.0) * CFrame.Angles(math.rad(-8), 0, 0), Color3.fromRGB(86, 58, 44), M.Fabric)
 	for _, side in { -1, 1 } do
-		deco("ArmchairArm", Vector3.new(0.5, 1.6, 2.4), armchair * CFrame.new(side * 1.3, 1.6, 0), Color3.fromRGB(76, 50, 38), M.Fabric)
+		deco("ArmchairArm", Vector3.new(0.5, 1.6, 2.44), armchair * CFrame.new(side * 1.3, 1.6, 0), Color3.fromRGB(76, 50, 38), M.Fabric)
 	end
 	deco("Cushion", Vector3.new(2, 0.3, 1.9), armchair * CFrame.new(0, 1.85, -0.1), Color3.fromRGB(100, 70, 52), M.Fabric)
 	deco("Blanket", Vector3.new(1.8, 1.6, 0.12), armchair * CFrame.new(0.3, 2.2, 0.7) * CFrame.Angles(math.rad(-20), 0, 0.15), Color3.fromRGB(70, 80, 60), M.Fabric)
@@ -653,7 +653,7 @@ function SarpHut.build(parent, road, ground)
 		local z = fromZ
 		while z > toZ + 0.05 do
 			local width = math.min(0.8, z - toZ)
-			block("PartitionBoard", Vector3.new(0.25, WALL_H, width - 0.03), L(partitionX, FLOOR + WALL_H / 2, z - width / 2), shade(PLANK, 0.3), M.WoodPlanks)
+			block("PartitionBoard", Vector3.new(0.25, WALL_H - 0.02, width - 0.03), L(partitionX, FLOOR + (WALL_H - 0.02) / 2, z - width / 2), shade(PLANK, 0.3), M.WoodPlanks)
 			z -= width
 		end
 	end
@@ -663,13 +663,13 @@ function SarpHut.build(parent, road, ground)
 		local x = partitionX
 		while x < HALF_W - 0.4 do
 			local width = math.min(0.8, HALF_W - 0.4 - x)
-			block("PartitionBoard", Vector3.new(width - 0.03, WALL_H, 0.25), L(x + width / 2, FLOOR + WALL_H / 2, -8.6), shade(PLANK, 0.3), M.WoodPlanks)
+			block("PartitionBoard", Vector3.new(width - 0.03, WALL_H - 0.02, 0.25), L(x + width / 2, FLOOR + (WALL_H - 0.02) / 2, -8.6), shade(PLANK, 0.3), M.WoodPlanks)
 			x += width
 		end
 	end
 	boards(doorwayTo, BACK + 0.45)
 	deco("DoorwayBeam", Vector3.new(0.4, 0.5, -doorwayTo + doorwayFrom + 0.8), L(partitionX, FLOOR + 7.4, (doorwayFrom + doorwayTo) / 2), LOG_DARK, M.Wood)
-	block("PartitionAbove", Vector3.new(0.25, WALL_H - 7.6, doorwayFrom - doorwayTo), L(partitionX, FLOOR + 7.6 + (WALL_H - 7.6) / 2, (doorwayFrom + doorwayTo) / 2), PLANK, M.WoodPlanks)
+	block("PartitionAbove", Vector3.new(0.25, WALL_H - 7.62, doorwayFrom - doorwayTo), L(partitionX, FLOOR + 7.6 + (WALL_H - 7.62) / 2, (doorwayFrom + doorwayTo) / 2), PLANK, M.WoodPlanks)
 	-- Vorhang im Durchgang (halb zur Seite geschoben)
 	deco("CurtainRod", Vector3.new(0.1, 0.1, -doorwayTo + doorwayFrom), L(partitionX - 0.25, FLOOR + 7.1, (doorwayFrom + doorwayTo) / 2), IRON, M.Metal)
 	for k = 0, 3 do

@@ -53,13 +53,14 @@ local function buildSurface(lot, rng)
 	}, 0.02, 34, CFrame.new(fire.X, Y, fire.Z))
 
 	-- Leicht ausgebesserte Stellen im Asphalt
-	for _ = 1, 10 do
+	-- jede Ausbesserung liegt etwas höher als die vorige, damit sich überlappende nicht flackern
+	for index = 1, 10 do
 		Parts.new("Part", {
 			Name = "Patch",
 			Size = Vector3.new(rng:NextNumber(8, 18), 0.02, rng:NextNumber(5, 10)),
 			CFrame = CFrame.new(
 				rng:NextNumber(-LOT.halfWidth + 10, LOT.halfWidth - 10),
-				Y + 0.005,
+				Y + 0.006 + index * 0.008,
 				rng:NextNumber(asphalt.minZ + 8, asphalt.maxZ - 6)
 			) * CFrame.Angles(0, rng:NextNumber(-0.15, 0.15), 0),
 			Color = COLORS.asphalt:Lerp(Color3.fromRGB(70, 68, 66), rng:NextNumber(0.1, 0.25)),

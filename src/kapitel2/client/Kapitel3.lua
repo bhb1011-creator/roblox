@@ -4382,7 +4382,7 @@ function handlers.rest(message)
 			hold(mine, 0)
 		end
 		at(Data.END_TITLE)
-		showCard("Die letzte Nacht", "THE END", true, 2.2)
+		showCard(Config.GAME_TITLE, "THE END", true, 2.2)
 		-- bleibt so (schwarz, ENDE)
 		stopCutscene(true)
 	end)

@@ -417,7 +417,9 @@ local function buildWall(floorKey, a, b, kind, openings, topOverride)
 						-- Enden der dicken Außenwände verkleiden (wo eine dünnere Innenwand anschließt, sah
 						-- man sonst die nackte Wand als senkrechten Strich)
 						if kind == "ext" then
-							for _, e in { { s0 < 0.01, s0 - 0.02 }, { s1 > length - 0.01, s1 + 0.02 } } do
+							-- Stuckleiste steht etwas weiter vor als die Tapete (sonst flackern die Kanten)
+							local out = name == "Cornice" and 0.03 or 0.02
+							for _, e in { { s0 < 0.01, s0 - out }, { s1 > length - 0.01, s1 + out } } do
 								if e[1] then
 									local ec = A + dir * e[2] + normal * (offset + side * (0.02 + depth - 0.16)) + Vector3.new(0, (lo + hi) / 2, 0)
 									box(name, Vector3.new(0.04, hi - lo - 0.02, 0.32), CFrame.lookAt(ec, ec + normal), panelColor, panelMaterial, { CanCollide = false })
@@ -1432,7 +1434,7 @@ local function buildFurniture()
 		local frame = at(40.55, 56, O, "W")
 		local w, h, d = 4.6, 1.7, 1.8 -- w = Länge an der Wand entlang
 		local wood = Color3.fromRGB(70, 46, 30)
-		box("ChestBottom", Vector3.new(w, 0.2, d), frame * CFrame.new(0, 0.1, 0), wood, M.Wood)
+		box("ChestBottom", Vector3.new(w - 0.04, 0.2, d - 0.04), frame * CFrame.new(0, 0.1, 0), wood, M.Wood) -- etwas kleiner: Kanten nicht bündig mit den Wänden
 		for _, z in { -1, 1 } do
 			box("ChestWall", Vector3.new(w, h, 0.2), frame * CFrame.new(0, h / 2, z * (d / 2 - 0.1)), wood, M.WoodPlanks)
 		end

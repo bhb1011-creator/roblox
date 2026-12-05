@@ -28,7 +28,10 @@
     "ServerScriptService": {
       "$ignoreUnknownInstances": false,
       "Lobby": {
-        "$path": "src/lobby/server"
+        "$path": "src/lobby/server",
+        "CutsceneCar": {
+          "$path": "src/level/server/CutsceneCar.lua"
+        }
       }
     },
     "StarterPlayer": {

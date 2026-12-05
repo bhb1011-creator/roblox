@@ -286,14 +286,14 @@ function SportsCar.build(parent, cframe, options)
 	------------------------------------------------------------------ Heck
 	box("RearBumper", 0, W - 0.3, SILL, 2.0, BACK - 0.3, BACK, PAINT, nil, paint)
 	box("TailLight", 0, W - 1.7, 2.52, 2.68, BACK - 0.33, BACK - 0.27, RED, M.Neon)
-	local tailGlow = box("TailLightGlow", 0, 1, 2.52, 2.68, BACK - 0.33, BACK - 0.3, RED, M.Neon)
+	local tailGlow = box("TailLightGlow", 0, 1, 2.52, 2.68, BACK - 0.33, BACK - 0.29, RED, M.Neon) -- steht 0.01 vor dem Heck (kein Flackern)
 	Parts.light("PointLight", tailGlow, { Range = 8, Brightness = 0.8, Color = Color3.fromRGB(255, 40, 30) })
 	for _, side in { -1, 1 } do
 		box("Indicator", side * (HALF - 0.45), 0.5, 2.5, 2.7, BACK - 0.33, BACK - 0.27, AMBER, M.Neon)
 		box("ReverseLight", side * 1.6, 0.35, 1.7, 1.85, BACK - 0.03, BACK + 0.02, Color3.fromRGB(220, 220, 220), M.Glass)
 	end
 	-- Diffusor, Auspuff
-	box("Diffuser", 0, CORE * 2, SILL - 0.1, 1.15, BACK - 0.9, BACK + 0.05, CARBON)
+	box("Diffuser", 0, CORE * 2 - 0.04, SILL - 0.1, 1.15, BACK - 0.9, BACK + 0.05, CARBON) -- schmaler als das Heck: Seiten nicht bündig
 	for i = -3, 3 do
 		box("DiffuserFin", i * 0.65, 0.05, SILL - 0.1, 1.15, BACK - 0.9, BACK + 0.1, BLACK)
 	end
@@ -363,7 +363,7 @@ function SportsCar.build(parent, cframe, options)
 	box("FootwellFill", 0, CORE * 2 - 0.1, 1.24, 2.2, -3.4, -2.4, Color3.fromRGB(30, 30, 32), M.Carpet)
 	ramp("ToeBoard", 0, CORE * 2 - 0.1, 1.24, 2.2, -2.4, -1.75, Color3.fromRGB(30, 30, 32), M.Carpet, nil, true)
 	for _, side in { -1, 1 } do
-		box("WheelTub", side * (CORE - 0.3), 0.6, 1.24, 2.3, -3.4, -2.0, CARBON)
+		box("WheelTub", side * (CORE - 0.31), 0.58, 1.24, 2.3, -3.38, -2.0, CARBON) -- nicht bündig mit Türverkleidung/Fußraum
 		ramp("WheelTubSlope", side * (CORE - 0.3), 0.6, 1.24, 2.3, -2.0, -1.6, CARBON, nil, nil, true)
 	end
 	box("Bulkhead", 0, CORE * 2, 1.2, 3.6, ROOF_BACK, ROOF_BACK + 0.15, LEATHER, M.Leather)
@@ -373,7 +373,7 @@ function SportsCar.build(parent, cframe, options)
 	ramp("CowlSlope", 0, CORE * 2, BELT, 3.5, SHIELD_Z, -3.4, DASH)
 
 	------------------------------------------------------------------ Armaturenbrett
-	box("Dashboard", 0, CORE * 2, 2.2, 3.5, -3.4, DASH_Z, DASH)
+	box("Dashboard", 0, CORE * 2 - 0.04, 2.2, 3.5, -3.4, DASH_Z, DASH) -- Seiten liegen in der Türverkleidung
 	box("DashTop", 0, CORE * 2, 3.5, 3.95, -2.7, DASH_Z, DASH)
 	ramp("DashSlope", 0, CORE * 2, 3.5, 3.95, -3.4, -2.7, DASH)
 	box("DashPad", 0, CORE * 2, 3.95, 4.0, -2.6, DASH_Z + 0.02, LEATHER, M.Leather)
@@ -640,7 +640,7 @@ function SportsCar.build(parent, cframe, options)
 	------------------------------------------------------------------ Türverkleidung innen
 	for _, side in { -1, 1 } do
 		local x = side * (CORE - 0.04)
-		box("DoorCard", x, 0.08, 1.24, BELT, -3.4, ROOF_BACK, LEATHER, M.Leather)
+		box("DoorCard", x, 0.08, 1.24, BELT, -3.38, ROOF_BACK, LEATHER, M.Leather)
 		box("DoorCarbon", x - side * 0.02, 0.06, 2.6, BELT - 0.05, -3.2, 1.0, CARBON)
 		box("Armrest", side * (CORE - 0.2), 0.3, 2.15, 2.33, -1.4, 1.1, LEATHER, M.Leather)
 		box("DoorPull", side * (CORE - 0.2), 0.08, 2.0, 2.15, -0.3, 0.6, ALU, M.Metal)

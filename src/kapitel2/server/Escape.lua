@@ -863,7 +863,7 @@ function Escape.run(kit)
 					line("takeKey")
 					line("sneakHint")
 				end)
-				hint("C: sneak – then he can't hear you. He only sees you when he is very close.", 8)
+				hint("C: sneak – quiet steps, so he can't hear you.", 8)
 			end)
 			keyPrompt.Enabled = true
 		end

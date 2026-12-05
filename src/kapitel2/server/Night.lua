@@ -866,7 +866,7 @@ function Night.run(ctx)
 	hidePhase = false
 	for _, spot in spots do
 		if spot.promptObject then
-			spot.promptObject.ActionText = spot.occupant and "Rauskommen" or "Verstecken"
+			spot.promptObject.ActionText = spot.occupant and "Come out" or "Hide"
 		end
 	end
 	if kitchenDoor then

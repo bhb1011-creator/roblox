@@ -28,7 +28,7 @@ Kapitel2Dialogue.NAMES = {
 	sarpDemon = "Sarp",
 	lucy = "Lucy",
 	tommy = "Tommy",
-	player = "Du", -- innere Stimme
+	player = "You", -- innere Stimme
 	police = "Police",
 }
 

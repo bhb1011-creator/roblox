@@ -116,7 +116,7 @@ local function buildShop(parent)
 	local innerW, innerD = W - 2 * T, D - 2 * T
 
 	-- Boden mit Schachbrett-Fliesen
-	block("Floor", Vector3.new(W, 0.4, D), CFrame.new(0, 0.2, 0), COLORS.floorLight, Enum.Material.Marble)
+	block("Floor", Vector3.new(W - 0.04, 0.4, D - 0.04), CFrame.new(0, 0.2, 0), COLORS.floorLight, Enum.Material.Marble) -- etwas kleiner: Kante liegt in der Wand
 	local nx, nz = 10, 8
 	for ix = 0, nx - 1 do
 		for iz = 0, nz - 1 do
@@ -151,7 +151,7 @@ local function buildShop(parent)
 		frontPiece(x1, x2, 0, 2.5)
 		frontPiece(x1, x2, 8, H)
 		block("Window", Vector3.new(x2 - x1, 5.5, 0.2), CFrame.new((x1 + x2) / 2, 5.25, frontZ), COLORS.glass, Enum.Material.Glass, { Transparency = 0.6 })
-		block("WindowSill", Vector3.new(x2 - x1 + 0.6, 0.3, 1.4), CFrame.new((x1 + x2) / 2, 2.4, frontZ - 0.3), COLORS.trim, Enum.Material.Wood)
+		block("WindowSill", Vector3.new(x2 - x1 + 0.6, 0.3, 1.44), CFrame.new((x1 + x2) / 2, 2.4, frontZ - 0.28), COLORS.trim, Enum.Material.Wood) -- steht außen etwas über die Wand
 	end
 	for _, x in { 2, 8 } do
 		block("DoorFrame", Vector3.new(0.4, 8.5, 1.2), CFrame.new(x, 4.25, frontZ), COLORS.trim, Enum.Material.Wood)
@@ -266,7 +266,7 @@ local function buildBooth(parent)
 	local frontZ = -D / 2 + T / 2
 	local wallColor = Color3.fromRGB(160, 155, 145)
 
-	block("Floor", Vector3.new(W, 0.4, D), CFrame.new(0, 0.2, 0), COLORS.floorDark, Enum.Material.Concrete)
+	block("Floor", Vector3.new(W - 0.04, 0.4, D - 0.04), CFrame.new(0, 0.2, 0), COLORS.floorDark, Enum.Material.Concrete) -- Kante liegt in der Wand
 	block("WallBack", Vector3.new(W, H, T), CFrame.new(0, H / 2, D / 2 - T / 2), wallColor, Enum.Material.Concrete)
 	block("WallLeft", Vector3.new(T, H, D), CFrame.new(-W / 2 + T / 2, H / 2, 0), wallColor, Enum.Material.Concrete)
 	block("WallRight", Vector3.new(T, H, D), CFrame.new(W / 2 - T / 2, H / 2, 0), wallColor, Enum.Material.Concrete)

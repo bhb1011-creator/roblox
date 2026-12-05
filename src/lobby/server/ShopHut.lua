@@ -87,7 +87,7 @@ end
 local function buildCabin(model, block)
 	local frontZ = -D / 2 + T / 2
 	-- Boden und Veranda
-	block("Floor", Vector3.new(W, FLOOR, D), CFrame.new(0, FLOOR / 2, 0), C.floor, Enum.Material.WoodPlanks)
+	block("Floor", Vector3.new(W - 0.04, FLOOR, D - 0.04), CFrame.new(0, FLOOR / 2, 0), C.floor, Enum.Material.WoodPlanks) -- Kante liegt in der Wand
 	block("Porch", Vector3.new(W, FLOOR - 0.1, 4), CFrame.new(0, (FLOOR - 0.1) / 2, -D / 2 - 2), C.floor, Enum.Material.WoodPlanks)
 	block("PorchStep", Vector3.new(6, 0.22, 1.2), CFrame.new(0, 0.11, -D / 2 - 4.6), C.floor, Enum.Material.WoodPlanks)
 	for _, x in { -W / 2 + 0.4, W / 2 - 0.4 } do
@@ -295,7 +295,7 @@ local function buildShelf(parent, block)
 			table.insert(items, item)
 		end
 	end
-	local shelfX = -W / 2 + T + 0.7
+	local shelfX = -W / 2 + T + 0.8 -- Bretter stecken in der Rückwand (nicht bündig)
 	local z1, z2 = -4.2, 3.6
 	block("ShelfBack", Vector3.new(0.15, 4.6, z2 - z1 + 1.6), CFrame.new(-W / 2 + T + 0.08, FLOOR + 3.9, (z1 + z2) / 2), C.trim, Enum.Material.WoodPlanks)
 	local facing = BASE.RightVector -- in den Raum (lokal +X)

@@ -40,6 +40,6 @@ PlayMenu.init(remotes, notify)
 TestMenu.init() -- nur in Studio
 
 local lobby = LobbyBuilder.build()
-CarQueue.init(lobby.carsFolder, lobby.gate, notify)
+CarQueue.init(lobby.carsFolder, notify)
 -- Shop-Hütte zuletzt bauen: Figuren und Kleidung, die Lobby soll vorher stehen
 task.spawn(ShopHut.build, lobby.folder)

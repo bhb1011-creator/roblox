@@ -185,7 +185,7 @@ local function buildHall()
 	end
 	-- Eingangsgang (Süden): hier kommt man her, hier steht nachher Sarp
 	block(folder, "HallwayFloor", Vector3.new(6, 1, 13), CFrame.new(H(0, 32.5, -0.5)), Color3.fromRGB(42, 39, 37), M.Slate)
-	block(folder, "HallwayCeiling", Vector3.new(8, 1, 16), CFrame.new(H(0, 30, 9.5)), DARK, M.Slate)
+	block(folder, "HallwayCeiling", Vector3.new(8, 1, 16), CFrame.new(H(0, 30, 9.52)), DARK, M.Slate) -- 0.02 über dem Türsturz (kein Flackern)
 	for _, x in { -3.5, 3.5 } do
 		block(folder, "HallwayWall", Vector3.new(1, 9, 16), CFrame.new(H(x, 30, 4.5)), STONE, M.Cobblestone)
 	end

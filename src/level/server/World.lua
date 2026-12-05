@@ -454,7 +454,7 @@ local function buildLayby(parent, segments)
 			Name = "ForestPath",
 			Size = Vector3.new(5, 4.2, (b - a).Magnitude + 0.8),
 			-- abwechselnd minimal höher, damit überlappende Stücke nicht flimmern
-			CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, (i % 2) * 0.012 - 2.1, 0),
+			CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, (i % 2) * 0.012 + 0.006 - 2.1, 0), -- +0.006: nie gleich hoch wie der Kies
 			Color = COLORS.dirt,
 			Material = Enum.Material.Ground,
 			Parent = layby,

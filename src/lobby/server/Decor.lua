@@ -103,7 +103,7 @@ local function buildPottedPlant(parent, position, rng)
 	local base = CFrame.new(position)
 	Parts.column({ Name = "Pot", Color = COLORS.terracotta, Material = Enum.Material.Concrete, Parent = pot }, 1.4, 1.5, base)
 	Parts.column({ Name = "PotRim", Color = COLORS.terracotta:Lerp(Color3.new(0, 0, 0), 0.15), Material = Enum.Material.Concrete, Parent = pot }, 0.25, 1.75, base * CFrame.new(0, 1.3, 0))
-	Parts.column({ Name = "Soil", Color = COLORS.soil, Material = Enum.Material.Ground, CanCollide = false, Parent = pot }, 0.05, 1.4, base * CFrame.new(0, 1.5, 0))
+	Parts.column({ Name = "Soil", Color = COLORS.soil, Material = Enum.Material.Ground, CanCollide = false, Parent = pot }, 0.06, 1.4, base * CFrame.new(0, 1.51, 0)) -- Oberseite knapp über dem Rand (sonst flackert sie)
 	local color = pick(COLORS.leaves, rng)
 	for i = 1, 4 do
 		local size = rng:NextNumber(1, 1.6)
